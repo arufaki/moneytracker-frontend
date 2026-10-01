@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #8A6BE0;
+  --color-secondary: #43B581;
+  --color-tertiary: #F47FA8;
+  --color-base-bg: #F8F9FF;
+}
+
+:root {
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font-family: var(--sans);
+  background-color: #F8F9FF;
+  color: #0f172a;
+}
+
+body {
+  margin: 0;
+  background-color: #F8F9FF;
+  font-family: var(--sans);
+  min-height: 100vh;
+}

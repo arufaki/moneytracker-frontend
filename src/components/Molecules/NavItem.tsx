@@ -1,0 +1,42 @@
+import { NavLink } from "react-router-dom";
+import type { LucideIcon } from "lucide-react";
+
+interface NavItemProps {
+    to: string;
+    label: string;
+    icon: LucideIcon;
+}
+
+const NavItem = ({ to, label, icon: Icon }: NavItemProps) => {
+    return (
+        <NavLink
+            to={to}
+            end={to === "/"}
+            title={label}
+            className={({ isActive }) =>
+                `group relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 ${
+                    isActive
+                        ? "bg-white/20 shadow-inner"
+                        : "hover:bg-white/10"
+                }`
+            }
+        >
+            {({ isActive }) => (
+                <>
+                    <Icon
+                        size={22}
+                        className="transition-transform duration-200 group-hover:scale-110"
+                        color="var(--color-base-bg)"
+                        strokeWidth={isActive ? 2.5 : 1.8}
+                    />
+                    {/* Tooltip */}
+                    <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 z-50">
+                        {label}
+                    </span>
+                </>
+            )}
+        </NavLink>
+    );
+};
+
+export default NavItem;
