@@ -5,7 +5,7 @@ import ChatSidebar from "../Organisms/ChatSidebar";
 import ChatBubbleButton from "../Molecules/ChatBubbleButton";
 
 const MainLayout = () => {
-    const [isChatOpen, setIsChatOpen] = useState(true);
+    const [isChatOpen, setIsChatOpen] = useState(false);
 
     return (
         <div className="relative flex h-screen w-screen flex-row bg-base-bg overflow-hidden">
@@ -20,8 +20,8 @@ const MainLayout = () => {
             {/* Right AI Chat Sidebar */}
             <ChatSidebar isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
 
-            {/* Floating Chat Toggle Button */}
-            <ChatBubbleButton isOpen={isChatOpen} onClick={() => setIsChatOpen((prev) => !prev)} />
+            {/* Floating Chat Open Button (Only visible when chat is closed) */}
+            {!isChatOpen && <ChatBubbleButton onClick={() => setIsChatOpen(true)} />}
         </div>
     );
 };

@@ -1,6 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
 @import "tailwindcss";
 
 @theme {
+  --font-heading: 'Roboto', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+
   --color-primary: #8A6BE0;
   --color-secondary: #43B581;
   --color-tertiary: #F47FA8;
@@ -9,8 +13,8 @@
 }
 
 :root {
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: 'Segoe UI', system-ui, sans-serif;
+  --heading: 'Roboto', system-ui, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
   font-family: var(--sans);
@@ -23,4 +27,8 @@ body {
   background-color: #F8F9FF;
   font-family: var(--sans);
   min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--heading);
 }

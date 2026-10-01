@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Sparkles, Send, X } from "lucide-react";
 import ChatMessage from "../../Molecules/ChatMessage";
-import { chatDummyData } from "../../../data/chatDummyData";
-import type { ChatMessageItem } from "../../../types/chat";
+import { useChat } from "../../../hooks/useChat";
 
 interface ChatSidebarProps {
     isOpen: boolean;
@@ -10,7 +9,7 @@ interface ChatSidebarProps {
 }
 
 const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
-    const [messages, setMessages] = useState<ChatMessageItem[]>(chatDummyData);
+    const { messages, sendMessage } = useChat();
     const [inputValue, setInputValue] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -28,30 +27,8 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
         e.preventDefault();
         if (!inputValue.trim()) return;
 
-        const now = new Date();
-        const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
-
-        const userMsg: ChatMessageItem = {
-            id: Date.now().toString(),
-            role: "user",
-            content: inputValue,
-            timestamp: timeStr,
-        };
-
-        setMessages((prev) => [...prev, userMsg]);
-        const text = inputValue;
+        sendMessage(inputValue);
         setInputValue("");
-
-        // Simulated AI response for interactivity
-        setTimeout(() => {
-            const aiMsg: ChatMessageItem = {
-                id: (Date.now() + 1).toString(),
-                role: "ai",
-                content: `Siap! Saya telah mencatat request kamu: "${text}"`,
-                timestamp: timeStr,
-            };
-            setMessages((prev) => [...prev, aiMsg]);
-        }, 800);
     };
 
     return (
@@ -68,7 +45,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                             <Sparkles size={20} />
                         </div>
                         <div>
-                            <h3 className="font-bold text-slate-800 text-sm leading-none">Money Tracker AI</h3>
+                            <h3 className="font-heading font-bold text-slate-800 text-sm leading-none">Money Tracker AI</h3>
                         </div>
                     </div>
 
