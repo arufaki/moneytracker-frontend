@@ -33,8 +33,8 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
 
     return (
         <aside
-            className={`fixed top-4 right-4 bottom-4 z-40 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 transition-all duration-300 ease-in-out ${
-                isOpen ? "translate-x-0 opacity-100" : "translate-x-[420px] opacity-0 pointer-events-none"
+            className={`fixed top-4 right-4 bottom-4 z-40 flex w-120 max-w-[calc(100vw-2rem)] flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 transition-all duration-300 ease-in-out ${
+                isOpen ? "translate-x-0 opacity-100" : "translate-x-125 opacity-0 pointer-events-none"
             }`}
         >
             {/* Header */}
@@ -82,7 +82,10 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
 
             {/* Footer Input */}
             <div className="p-3 border-t border-slate-100 bg-white rounded-b-3xl">
-                <form onSubmit={handleSendMessage} className="flex items-center gap-2 rounded-2xl bg-slate-100/70 p-1.5 pl-3 border border-slate-200/50 focus-within:border-primary/50 focus-within:bg-white focus-within:shadow-xs transition-all">
+                <form
+                    onSubmit={handleSendMessage}
+                    className="flex items-center gap-2 rounded-2xl bg-slate-100/70 p-1.5 pl-3 border border-slate-200/50 focus-within:border-primary/50 focus-within:bg-white focus-within:shadow-xs transition-all"
+                >
                     <Sparkles size={18} className="text-primary/70 shrink-0" />
                     <input
                         type="text"

@@ -1,0 +1,100 @@
+import { ChevronDown } from "lucide-react";
+import type { CategoryBreakdown } from "../../../data/dummyDashboard";
+import { formatRupiah } from "../../../utils/format";
+import { getCategoryConfig } from "../../../constants/categoryConfig";
+
+interface BudgetStatusProps {
+  categories: CategoryBreakdown[];
+}
+
+const BudgetStatus = ({ categories }: BudgetStatusProps) => {
+  return (
+    <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
+      {/* Card Header */}
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-bold font-heading text-gray-900">
+          Status Budget
+        </h3>
+        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+          <span>Bulan Ini</span>
+          <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+        </button>
+      </div>
+
+      {/* List of Category Budgets */}
+      <div className="space-y-4 flex-1 flex flex-col justify-center">
+        {categories.map((cat, idx) => {
+          const config = getCategoryConfig(cat.category_name, idx);
+          const IconComponent = config.icon;
+          const isOver =
+            cat.is_over_budget ||
+            (cat.budget_limit > 0 && cat.total > cat.budget_limit);
+          const progressPercent =
+            cat.budget_limit > 0
+              ? Math.round((cat.total / cat.budget_limit) * 100)
+              : Math.round(cat.percentage);
+
+          return (
+            <div key={cat.category_name} className="space-y-2">
+              <div className="flex items-center justify-between">
+                {/* Left: Icon + Category Name + Limit */}
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-9 h-9 rounded-xl ${config.bg} ${config.text} flex items-center justify-center shrink-0`}
+                  >
+                    <IconComponent className="w-4 h-4" />
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
+                    <span className="font-semibold text-gray-900">
+                      {cat.category_name}
+                    </span>
+                    {cat.budget_limit > 0 && (
+                      <span
+                        className={
+                          isOver ? "text-rose-400 font-medium" : "text-gray-400"
+                        }
+                      >
+                        / {formatRupiah(cat.budget_limit)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right: Badge / Percentage */}
+                <div className="flex items-center gap-2">
+                  {isOver && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-rose-100/80 text-danger text-[11px] font-semibold">
+                      Over Budget
+                    </span>
+                  )}
+                  <span
+                    className={`text-xs font-bold ${
+                      isOver ? "text-danger" : "text-secondary"
+                    }`}
+                  >
+                    {progressPercent}%
+                  </span>
+                </div>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    isOver ? "bg-danger" : "bg-secondary"
+                  }`}
+                  style={{
+                    // Minimal 5% agar progress bar tetap terlihat secara visual meskipun bernilai 0%
+                    width: `${Math.min(100, Math.max(5, progressPercent))}%`,
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export default BudgetStatus;
