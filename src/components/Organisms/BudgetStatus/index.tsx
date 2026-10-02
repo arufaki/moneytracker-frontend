@@ -88,13 +88,13 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
                 {/* Right: Badge / Percentage */}
                 <div className="flex items-center gap-2">
                   {isOver && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-rose-100/80 text-[#F55172] text-[11px] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-rose-100/80 text-danger text-[11px] font-semibold">
                       Over Budget
                     </span>
                   )}
                   <span
                     className={`text-xs font-bold ${
-                      isOver ? "text-[#F55172]" : "text-[#43B581]"
+                      isOver ? "text-danger" : "text-secondary"
                     }`}
                   >
                     {progressPercent}%
@@ -106,7 +106,7 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
               <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    isOver ? "bg-[#F55172]" : "bg-[#43B581]"
+                    isOver ? "bg-danger" : "bg-secondary"
                   }`}
                   style={{
                     width: `${Math.min(100, Math.max(5, progressPercent))}%`,

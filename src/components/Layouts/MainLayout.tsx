@@ -5,7 +5,7 @@ import ChatSidebar from "../Organisms/ChatSidebar";
 import ChatBubbleButton from "../Molecules/ChatBubbleButton";
 
 const MainLayout = () => {
-    const [isChatOpen, setIsChatOpen] = useState(false);
+    const [isChatOpen, setIsChatOpen] = useState(true);
 
     return (
         <div className="relative flex h-screen w-screen flex-row bg-base-bg overflow-hidden">
@@ -13,7 +13,7 @@ const MainLayout = () => {
             <Sidebar />
 
             {/* Main Content Area */}
-            <main className={`flex-1 p-8 overflow-y-auto transition-all duration-300 ${isChatOpen ? "pr-6 sm:pr-8 xl:pr-[380px]" : ""}`}>
+            <main className={`flex-1 p-8 overflow-y-auto transition-all duration-300 ${isChatOpen ? "pr-6 sm:pr-8 lg:pr-125" : ""}`}>
                 <Outlet />
             </main>
 

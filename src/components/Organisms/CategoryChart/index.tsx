@@ -84,7 +84,7 @@ const CategoryChart = ({ categories, totalExpense }: CategoryChartProps) => {
             <span className="text-[11px] font-medium text-gray-400 mt-0.5">
               Total Pengeluaran
             </span>
-            <span className="mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-[#F55172] text-[11px] font-semibold inline-flex items-center gap-0.5">
+            <span className="mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-danger text-[11px] font-semibold inline-flex items-center gap-0.5">
               <span>↗</span> +8%
             </span>
           </div>
@@ -110,7 +110,7 @@ const CategoryChart = ({ categories, totalExpense }: CategoryChartProps) => {
                   <span className="text-gray-600 font-medium">
                     {formatRupiah(cat.total)}
                   </span>
-                  <span className="text-gray-400 text-xs min-w-[50px] text-right">
+                  <span className="text-gray-400 text-xs min-w-12.5 text-right">
                     {cat.percentage.toFixed(2)}%
                   </span>
                 </div>
