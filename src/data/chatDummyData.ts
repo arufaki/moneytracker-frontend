@@ -10,18 +10,8 @@ export const chatDummyData: ChatMessageItem[] = [
     {
         id: "2",
         role: "ai",
-        content: "Transaksi berhasil ditambahkan",
+        content: "Transaksi berhasil ditambahkan!\n\nMie ayam: Rp 15.000\nKategori: Makanan\nWallet: GoPay\nTanggal: 1 Okt 2026, 10:24\nSaldo GoPay: Rp 835.000",
         timestamp: "10:24",
-        card: {
-            type: "transaction",
-            title: "Mie ayam",
-            amount: "Rp 15.000",
-            category: "Makanan",
-            wallet: "GoPay",
-            date: "1 Okt 2026, 10:24",
-            balanceAfter: "Rp 835.000",
-            badgeText: "Pengeluaran",
-        },
     },
     {
         id: "3",
@@ -32,14 +22,8 @@ export const chatDummyData: ChatMessageItem[] = [
     {
         id: "4",
         role: "ai",
-        content: "Saldo GoPay kamu saat ini:",
+        content: "Saldo GoPay kamu saat ini:\nRp 835.000",
         timestamp: "10:25",
-        card: {
-            type: "balance",
-            title: "GoPay",
-            amount: "Rp 835.000",
-            wallet: "GoPay",
-        },
     },
     {
         id: "5",
@@ -50,14 +34,7 @@ export const chatDummyData: ChatMessageItem[] = [
     {
         id: "6",
         role: "ai",
-        content: "Total pengeluaran kategori Makanan bulan ini:",
+        content: "Total pengeluaran kategori Makanan bulan ini:\nRp 800.000 (+12% dari bulan lalu)",
         timestamp: "10:25",
-        card: {
-            type: "summary",
-            title: "Makanan",
-            category: "Makanan",
-            amount: "Rp 800.000",
-            percentage: "+12%",
-        },
     },
 ];
