@@ -1,45 +1,13 @@
-import {
-  ChevronDown,
-  UtensilsCrossed,
-  Car,
-  ShoppingBag,
-  Gamepad2,
-  FileText,
-  PiggyBank,
-  Folder,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { CategoryBreakdown } from "../../../data/dummyDashboard";
+import { formatRupiah } from "../../../utils/format";
+import { getCategoryConfig } from "../../../constants/categoryConfig";
 
 interface BudgetStatusProps {
   categories: CategoryBreakdown[];
 }
 
-const CATEGORY_ICON_CONFIG: Record<
-  string,
-  { icon: any; bg: string; text: string }
-> = {
-  Makanan: { icon: UtensilsCrossed, bg: "bg-rose-100/80", text: "text-[#F55172]" },
-  Transportasi: { icon: Car, bg: "bg-sky-100/80", text: "text-sky-500" },
-  Belanja: { icon: ShoppingBag, bg: "bg-amber-100/80", text: "text-amber-500" },
-  Hiburan: { icon: Gamepad2, bg: "bg-indigo-100/80", text: "text-indigo-500" },
-  Tagihan: { icon: FileText, bg: "bg-slate-100", text: "text-slate-500" },
-  Tabungan: { icon: PiggyBank, bg: "bg-emerald-100/80", text: "text-[#43B581]" },
-};
-
 const BudgetStatus = ({ categories }: BudgetStatusProps) => {
-  const formatRupiah = (val: number) =>
-    `Rp ${val.toLocaleString("id-ID")}`;
-
-  const getCategoryConfig = (name: string) => {
-    return (
-      CATEGORY_ICON_CONFIG[name] || {
-        icon: Folder,
-        bg: "bg-purple-100/80",
-        text: "text-[#8A6BE0]",
-      }
-    );
-  };
-
   return (
     <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
       {/* Card Header */}
@@ -55,13 +23,16 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
 
       {/* List of Category Budgets */}
       <div className="space-y-4 flex-1 flex flex-col justify-center">
-        {categories.map((cat) => {
-          const config = getCategoryConfig(cat.category_name);
+        {categories.map((cat, idx) => {
+          const config = getCategoryConfig(cat.category_name, idx);
           const IconComponent = config.icon;
-          const isOver = cat.is_over_budget || (cat.budget_limit > 0 && cat.total > cat.budget_limit);
-          const progressPercent = cat.budget_limit > 0 
-            ? Math.round((cat.total / cat.budget_limit) * 100) 
-            : Math.round(cat.percentage);
+          const isOver =
+            cat.is_over_budget ||
+            (cat.budget_limit > 0 && cat.total > cat.budget_limit);
+          const progressPercent =
+            cat.budget_limit > 0
+              ? Math.round((cat.total / cat.budget_limit) * 100)
+              : Math.round(cat.percentage);
 
           return (
             <div key={cat.category_name} className="space-y-2">
@@ -78,7 +49,11 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
                       {cat.category_name}
                     </span>
                     {cat.budget_limit > 0 && (
-                      <span className={isOver ? "text-rose-400 font-medium" : "text-gray-400"}>
+                      <span
+                        className={
+                          isOver ? "text-rose-400 font-medium" : "text-gray-400"
+                        }
+                      >
                         / {formatRupiah(cat.budget_limit)}
                       </span>
                     )}
@@ -109,6 +84,7 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
                     isOver ? "bg-danger" : "bg-secondary"
                   }`}
                   style={{
+                    // Minimal 5% agar progress bar tetap terlihat secara visual meskipun bernilai 0%
                     width: `${Math.min(100, Math.max(5, progressPercent))}%`,
                   }}
                 />

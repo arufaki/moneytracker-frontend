@@ -12,6 +12,7 @@ export interface SummaryData {
   income: number;
   expense: number;
   net_balance: number;
+  // TODO: replace when API provides growth data
   income_growth_percentage?: number;
   expense_growth_percentage?: number;
   net_balance_growth_percentage?: number;
