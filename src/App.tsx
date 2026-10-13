@@ -4,11 +4,13 @@ import MainLayout from "./components/Layouts/MainLayout";
 import Wallets from "./pages/Wallets";
 import Categories from "./pages/Categories";
 import Settings from "./pages/Settings";
+import Login from "./pages/Login";
 
 export default function App() {
     return (
         <Router>
             <Routes>
+                <Route path="/login" element={<Login />} />
                 <Route element={<MainLayout />}>
                     <Route path="/" element={<Dashboard />} />
                     <Route path="/wallets" element={<Wallets />} />
