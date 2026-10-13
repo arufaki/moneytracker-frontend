@@ -1,100 +1,80 @@
-import {
-  Plus,
-  MoreHorizontal,
-  Wallet,
-  Smartphone,
-  CreditCard,
-  Banknote,
-} from "lucide-react";
+import { Plus, MoreHorizontal, Wallet, Smartphone, CreditCard, Banknote } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { WalletItem } from "../../../data/dummyDashboard";
 import { formatRupiah } from "../../../utils/format";
 
 interface WalletOverviewProps {
-  wallets: WalletItem[];
+    wallets: WalletItem[];
 }
 
 interface WalletConfig {
-  icon: LucideIcon;
-  bg: string;
+    icon: LucideIcon;
+    bg: string;
 }
 
 const WALLET_ICON_MAP: Record<string, WalletConfig> = {
-  cash: { icon: Wallet, bg: "bg-[#8A6BE0]" },
-  gopay: { icon: Smartphone, bg: "bg-[#00AED6]" },
-  bca: { icon: CreditCard, bg: "bg-[#F55172]" },
-  dana: { icon: Banknote, bg: "bg-indigo-500" },
+    cash: { icon: Wallet, bg: "bg-[#8A6BE0]" },
+    gopay: { icon: Smartphone, bg: "bg-[#00AED6]" },
+    bca: { icon: CreditCard, bg: "bg-[#F55172]" },
+    dana: { icon: Banknote, bg: "bg-indigo-500" },
 };
 
 const WalletOverview = ({ wallets }: WalletOverviewProps) => {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
 
-  const getWalletConfig = (name: string): WalletConfig => {
-    const key = name.toLowerCase().trim();
-    return WALLET_ICON_MAP[key] || { icon: Banknote, bg: "bg-[#8A6BE0]" };
-  };
+    const getWalletConfig = (name: string): WalletConfig => {
+        const key = name.toLowerCase().trim();
+        return WALLET_ICON_MAP[key] || { icon: Banknote, bg: "bg-[#8A6BE0]" };
+    };
 
-  return (
-    <div className="space-y-4 bg-white px-6 py-4 rounded-3xl">
-      {/* Header Row */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-bold font-heading text-gray-900">
-          Wallet Overview
-        </h3>
-        <button
-          onClick={() => navigate("/wallets")}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/80 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Tambah Wallet</span>
-        </button>
-      </div>
-
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {wallets.map((wallet) => {
-          const config = getWalletConfig(wallet.name);
-          const IconComponent = config.icon;
-
-          return (
-            <div
-              key={wallet.id}
-              className="bg-white cursor-pointer rounded-2xl p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between min-h-32.5 hover:shadow-md transition-shadow"
-            >
-              {/* Top Row: Icon + More menu */}
-              <div className="flex items-start justify-between">
-                <div
-                  className={`w-10 h-10 rounded-xl ${config.bg} text-white flex items-center justify-center shrink-0 shadow-sm`}
-                >
-                  <IconComponent className="w-5 h-5" />
-                </div>
+    return (
+        <div className="space-y-4 bg-white px-6 py-4 rounded-xl">
+            {/* Header Row */}
+            <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold font-heading text-gray-900">Wallet Overview</h3>
                 <button
-                  aria-label="More options"
-                  className="text-gray-400 hover:text-gray-600 transition-colors p-1"
+                    onClick={() => navigate("/wallets")}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/80 transition-colors cursor-pointer"
                 >
-                  <MoreHorizontal className="w-4 h-4" />
+                    <Plus className="w-4 h-4" />
+                    <span>Tambah Wallet</span>
                 </button>
-              </div>
-
-              {/* Bottom Info */}
-              <div className="mt-4">
-                <span className="text-xs font-semibold text-gray-500 block mb-0.5">
-                  {wallet.name}
-                </span>
-                <div className="text-lg sm:text-xl font-bold font-heading text-gray-900">
-                  {formatRupiah(wallet.balance)}
-                </div>
-                <span className="text-[11px] font-medium text-gray-400 block mt-0.5">
-                  Saldo tersedia
-                </span>
-              </div>
             </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+
+            {/* Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {wallets.map((wallet) => {
+                    const config = getWalletConfig(wallet.name);
+                    const IconComponent = config.icon;
+
+                    return (
+                        <div
+                            key={wallet.id}
+                            className="bg-white cursor-pointer rounded-xl p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between min-h-32.5 transition-shadow"
+                        >
+                            {/* Top Row: Icon + More menu */}
+                            <div className="flex items-start justify-between">
+                                <div className={`w-10 h-10 rounded-xl ${config.bg} text-white flex items-center justify-center shrink-0 shadow-sm`}>
+                                    <IconComponent className="w-5 h-5" />
+                                </div>
+                                <button aria-label="More options" className="text-gray-400 hover:text-gray-600 transition-colors p-1">
+                                    <MoreHorizontal className="w-4 h-4" />
+                                </button>
+                            </div>
+
+                            {/* Bottom Info */}
+                            <div className="mt-4">
+                                <span className="text-xs font-semibold text-gray-500 block mb-0.5">{wallet.name}</span>
+                                <div className="text-lg sm:text-xl font-bold font-heading text-gray-900">{formatRupiah(wallet.balance)}</div>
+                                <span className="text-[11px] font-medium text-gray-400 block mt-0.5">Saldo tersedia</span>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
 };
 
 export default WalletOverview;

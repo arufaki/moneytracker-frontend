@@ -1,34 +1,47 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-heading: 'Roboto', 'Segoe UI', system-ui, sans-serif;
-  --font-sans: 'Segoe UI', system-ui, sans-serif;
+    --font-heading: "Roboto", "Segoe UI", system-ui, sans-serif;
+    --font-sans: "Segoe UI", system-ui, sans-serif;
 
-  --color-primary: #8A6BE0;
-  --color-secondary: #43B581;
-  --color-tertiary: #F47FA8;
-  --color-base-bg: #F8F9FF;
-  --color-danger: #F55172;
+    --color-primary: #8a6be0;
+    --color-secondary: #43b581;
+    --color-tertiary: #f47fa8;
+    --color-base-bg: #f8f9ff;
+    --color-danger: #f55172;
 }
 
 :root {
-  --sans: 'Segoe UI', system-ui, sans-serif;
-  --heading: 'Roboto', system-ui, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+    --sans: "Segoe UI", system-ui, sans-serif;
+    --inter: "Inter", system-ui, sans-serif;
+    --plus-jakarta: "Plus Jakarta Sans", sans-serif;
+    --roboto: "Roboto", system-ui, sans-serif;
+    --mono: ui-monospace, Consolas, monospace;
+    --montserrat: "Montserrat", sans-serif;
 
-  font-family: var(--sans);
-  background-color: #F8F9FF;
-  color: #0f172a;
+    font-family: var(--sans);
+    background-color: #f8f9ff;
+    color: #0f172a;
 }
 
 body {
-  margin: 0;
-  background-color: #F8F9FF;
-  font-family: var(--sans);
-  min-height: 100vh;
+    margin: 0;
+    background-color: #f8f9ff;
+    font-family: var(--sans);
+    min-height: 100vh;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--heading);
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--montserrat);
+}
+
+p,
+span {
+    font-family: var(--roboto);
 }

@@ -11,9 +11,6 @@ const Dashboard = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold text-gray-400 tracking-wide uppercase">
-            Primary
-          </span>
           <h1 className="text-2xl sm:text-3xl font-bold font-heading text-gray-900 mt-0.5">
             Dashboard
           </h1>
@@ -24,7 +21,7 @@ const Dashboard = () => {
 
         {/* Date / Month Picker Dropdown */}
         <div className="self-start sm:self-auto">
-          <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/80 shadow-sm text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+          <button className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/80 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer">
             <CalendarDays className="w-4 h-4 text-gray-500" />
             <span>April 2026</span>
             <ChevronDown className="w-4 h-4 text-gray-400 ml-1" />

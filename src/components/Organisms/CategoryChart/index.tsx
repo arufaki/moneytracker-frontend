@@ -58,13 +58,13 @@ const CategoryChart = ({
   );
 
   return (
-    <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
+    <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
       {/* Card Header */}
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-bold font-heading text-gray-900">
           Pengeluaran per Kategori
         </h3>
-        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors">
+        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-600 cursor-pointer hover:bg-gray-50 transition-colors">
           <span>Bulan Ini</span>
           <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
         </button>

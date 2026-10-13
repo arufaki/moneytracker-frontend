@@ -33,16 +33,16 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
 
     return (
         <aside
-            className={`fixed top-4 right-4 bottom-4 z-40 flex w-120 max-w-[calc(100vw-2rem)] flex-col rounded-3xl bg-white shadow-2xl border border-slate-100 transition-all duration-300 ease-in-out ${
+            className={`fixed top-4 right-4 bottom-4 z-40 flex w-120 max-w-[calc(100vw-2rem)] flex-col rounded-xl bg-white shadow-2xl border border-slate-100 transition-all duration-300 ease-in-out ${
                 isOpen ? "translate-x-0 opacity-100" : "translate-x-125 opacity-0 pointer-events-none"
             }`}
         >
             {/* Header */}
-            <div className="flex flex-col border-b border-slate-100 p-4 pb-3 bg-white/80 backdrop-blur-md rounded-t-3xl">
+            <div className="flex flex-col border-b border-slate-100 p-4 pb-3 bg-white/80 backdrop-blur-md rounded-t-xl">
                 <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                            <Sparkles size={20} />
+                        <div className="flex items-center gap- rounded-full bg-emerald-50 px-1 py-1 text-xs font-semibold text-emerald-600 border border-emerald-100">
+                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
                         </div>
                         <div>
                             <h3 className="font-heading font-bold text-slate-800 text-sm leading-none">Money Tracker AI</h3>
@@ -51,10 +51,6 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
 
                     <div className="flex items-center gap-2">
                         {/* Status Badge */}
-                        <div className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600 border border-emerald-100">
-                            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                            <span>Online</span>
-                        </div>
 
                         {/* Close button */}
                         <button
@@ -68,7 +64,6 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                 </div>
 
                 {/* Subtitles */}
-                <p className="text-[11px] font-medium text-slate-500">Asisten keuangan pribadi kamu</p>
                 <p className="text-[11px] text-slate-400 leading-tight">Tulis transaksi, tanya saldo, atau minta ringkasan.</p>
             </div>
 
