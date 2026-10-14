@@ -6,9 +6,16 @@ import WalletCard from "../../Molecules/WalletCard";
 interface WalletsListProps {
   wallets: WalletItem[];
   onMoreClick?: (wallet: WalletItem) => void;
+  onEdit?: (wallet: WalletItem) => void;
+  onDelete?: (wallet: WalletItem) => void;
 }
 
-const WalletsList = ({ wallets, onMoreClick }: WalletsListProps) => {
+const WalletsList = ({
+  wallets,
+  onMoreClick,
+  onEdit,
+  onDelete,
+}: WalletsListProps) => {
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredWallets = useMemo(() => {
@@ -41,6 +48,8 @@ const WalletsList = ({ wallets, onMoreClick }: WalletsListProps) => {
             key={wallet.id}
             wallet={wallet}
             onMoreClick={onMoreClick}
+            onEdit={onEdit}
+            onDelete={onDelete}
           />
         ))}
       </div>
