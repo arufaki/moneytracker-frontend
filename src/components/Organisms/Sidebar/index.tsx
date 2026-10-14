@@ -1,5 +1,5 @@
 import { LayoutDashboard, Wallet, Tag, Settings, LogOut } from "lucide-react";
-import logoSvg from "../../../../public/icons/logo.svg";
+import logoSvg from "../../../assets/icons/logo.svg";
 import NavItem from "../../Molecules/NavItem";
 
 const NAV_LINKS = [
