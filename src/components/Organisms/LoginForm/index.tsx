@@ -12,7 +12,7 @@ export default function LoginForm() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.SubmitEvent) => {
         e.preventDefault();
         setError(null);
 
@@ -35,7 +35,7 @@ export default function LoginForm() {
     };
 
     return (
-        <div className="flex-[0.5] w-full bg-white border border-slate-100">
+        <div className="flex-[0.5] bg-white border border-slate-100">
             <div className="p-20">
                 {/* Logo Icon */}
                 <div className="flex justify-center mb-6">
