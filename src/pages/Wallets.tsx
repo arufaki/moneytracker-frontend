@@ -1,10 +1,24 @@
+import { useMemo } from "react";
+import WalletsHeader from "../components/Organisms/WalletsHeader";
+import WalletsSummary from "../components/Organisms/WalletsSummary";
+import WalletsList from "../components/Organisms/WalletsList";
+import { dummyWallets } from "../data/dummyDashboard";
+
 const Wallets = () => {
-    return (
-        <div>
-            <h1 className="text-2xl font-bold text-gray-800">Wallets</h1>
-            <p className="text-gray-600">Ini halaman wallets</p>
-        </div>
-    );
+  const wallets = dummyWallets.data;
+
+  const totalBalance = useMemo(
+    () => wallets.reduce((acc, curr) => acc + curr.balance, 0),
+    [wallets]
+  );
+
+  return (
+    <div className="space-y-6 pb-8">
+      <WalletsHeader />
+      <WalletsSummary totalBalance={totalBalance} walletCount={wallets.length} />
+      <WalletsList wallets={wallets} />
+    </div>
+  );
 };
 
 export default Wallets;
