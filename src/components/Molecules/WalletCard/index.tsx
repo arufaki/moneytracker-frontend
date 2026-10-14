@@ -1,4 +1,12 @@
-import { MoreHorizontal, Wallet, Smartphone, Landmark } from "lucide-react";
+import { useState } from "react";
+import {
+  MoreHorizontal,
+  Wallet,
+  Smartphone,
+  Landmark,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { WalletItem } from "../../../data/dummyDashboard";
 import { formatRupiah } from "../../../utils/format";
@@ -29,11 +37,24 @@ const getWalletVisual = (name: string): WalletVisual => {
 interface WalletCardProps {
   wallet: WalletItem;
   onMoreClick?: (wallet: WalletItem) => void;
+  onEdit?: (wallet: WalletItem) => void;
+  onDelete?: (wallet: WalletItem) => void;
 }
 
-const WalletCard = ({ wallet, onMoreClick }: WalletCardProps) => {
+const WalletCard = ({
+  wallet,
+  onMoreClick,
+  onEdit,
+  onDelete,
+}: WalletCardProps) => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const visual = getWalletVisual(wallet.name);
   const Icon = visual.icon;
+
+  const handleToggleMenu = () => {
+    setIsMenuOpen((prev) => !prev);
+    onMoreClick?.(wallet);
+  };
 
   return (
     <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100/80 flex items-start justify-between transition-shadow hover:shadow-md">
@@ -56,14 +77,49 @@ const WalletCard = ({ wallet, onMoreClick }: WalletCardProps) => {
         </div>
       </div>
 
-      <button
-        type="button"
-        aria-label="More options"
-        onClick={() => onMoreClick?.(wallet)}
-        className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors"
-      >
-        <MoreHorizontal className="w-5 h-5" />
-      </button>
+      <div className="relative">
+        <button
+          type="button"
+          aria-label="More options"
+          onClick={handleToggleMenu}
+          className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors"
+        >
+          <MoreHorizontal className="w-5 h-5" />
+        </button>
+
+        {isMenuOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-10"
+              onClick={() => setIsMenuOpen(false)}
+            />
+            <div className="absolute right-0 top-full mt-1 w-32 bg-white rounded-xl shadow-lg border border-slate-100 py-1.5 z-20">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onEdit?.(wallet);
+                }}
+                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-gray-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onDelete?.(wallet);
+                }}
+                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-danger hover:bg-rose-50 transition-colors text-left cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-danger" />
+                <span>Hapus</span>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 };
