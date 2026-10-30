@@ -3,7 +3,7 @@ import heroBanner from "../../../assets/icons/hero-banner.png";
 
 export default function LoginHero() {
     return (
-        <div className="flex flex-col justify-center items-center flex-1">
+        <div className="hidden md:flex flex-col justify-center items-center flex-1 px-8 lg:px-12 py-12">
             <div className="space-y-8">
                 {/* Brand header */}
                 <div className="flex gap-3 pb-4">
