@@ -35,10 +35,23 @@ export default function LoginForm() {
     };
 
     return (
-        <div className="flex-[0.5] bg-white border border-slate-100">
-            <div className="p-20">
-                {/* Logo Icon */}
-                <div className="flex justify-center mb-6">
+        <div className="flex-1 w-full lg:flex-[0.5] bg-white border border-slate-100 flex flex-col relative overflow-hidden">
+            {/* Mobile-only ambient decorative blobs */}
+            <div className="lg:hidden pointer-events-none select-none" aria-hidden>
+                <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-primary/10 blur-3xl" />
+                <div className="absolute top-32 -left-20 w-44 h-44 rounded-full bg-primary/8 blur-2xl" />
+                <div className="absolute bottom-24 -right-12 w-40 h-40 rounded-full bg-primary/6 blur-2xl" />
+            </div>
+
+            <div className="flex-1 flex flex-col justify-center lg:justify-start p-6 sm:p-10 lg:p-20 relative z-10">
+                {/* Logo + App name — mobile only */}
+                <div className="lg:hidden flex flex-col items-center gap-2 mb-8">
+                    <img src={logoSvg} alt="Money Tracker AI" className="w-14 h-14 object-contain" />
+                    <span className="text-base font-bold tracking-tight text-slate-900">Money Tracker AI</span>
+                </div>
+
+                {/* Logo Icon — desktop only */}
+                <div className="hidden lg:flex justify-center mb-6">
                     <img src={logoSvg} alt="Money Tracker AI" className="w-12 h-12 object-contain" />
                 </div>
 
