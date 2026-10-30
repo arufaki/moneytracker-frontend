@@ -35,8 +35,8 @@ export default function LoginForm() {
     };
 
     return (
-        <div className="w-full md:flex-[0.5] md:max-w-xl bg-white border-0 md:border md:border-slate-100">
-            <div className="px-6 py-10 sm:px-10 sm:py-12 md:p-14 lg:p-20 max-w-md mx-auto md:max-w-none">
+        <div className="flex-[0.5] bg-white border border-slate-100">
+            <div className="p-20">
                 {/* Logo Icon */}
                 <div className="flex justify-center mb-6">
                     <img src={logoSvg} alt="Money Tracker AI" className="w-12 h-12 object-contain" />
