@@ -153,7 +153,7 @@ export default function LoginForm() {
                 {/* Register link */}
                 <div className="mt-8 text-center text-xs sm:text-sm text-slate-500">
                     Belum punya akun?{" "}
-                    <Link to="#" className="font-semibold text-primary hover:underline hover:opacity-90">
+                    <Link to="/register" className="font-semibold text-primary hover:underline hover:opacity-90">
                         Daftar
                     </Link>
                 </div>
