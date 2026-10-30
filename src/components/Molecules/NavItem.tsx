@@ -5,9 +5,25 @@ interface NavItemProps {
     to: string;
     label: string;
     icon: LucideIcon;
+    disabled?: boolean;
 }
 
-const NavItem = ({ to, label, icon: Icon }: NavItemProps) => {
+const NavItem = ({ to, label, icon: Icon, disabled }: NavItemProps) => {
+    if (disabled) {
+        return (
+            <div
+                title={`${label} (Disabled)`}
+                aria-disabled="true"
+                className="group relative flex items-center justify-center w-11 h-11 rounded-xl opacity-40 cursor-not-allowed"
+            >
+                <Icon size={22} color="var(--color-base-bg)" strokeWidth={1.8} />
+                <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 z-50">
+                    {label} (Coming Soon)
+                </span>
+            </div>
+        );
+    }
+
     return (
         <NavLink
             to={to}

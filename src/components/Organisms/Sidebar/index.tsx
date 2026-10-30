@@ -6,7 +6,7 @@ const NAV_LINKS = [
     { to: "/", label: "Dashboard", icon: LayoutDashboard },
     { to: "/wallets", label: "Wallets", icon: Wallet },
     { to: "/categories", label: "Categories", icon: Tag },
-    { to: "/settings", label: "Settings", icon: Settings },
+    { to: "/settings", label: "Settings", icon: Settings, disabled: true },
 ];
 
 const Sidebar = () => {
@@ -21,7 +21,13 @@ const Sidebar = () => {
                 {/* Nav Links */}
                 <nav className="flex flex-col items-center gap-2 w-full">
                     {NAV_LINKS.map((link) => (
-                        <NavItem key={link.to} to={link.to} label={link.label} icon={link.icon} />
+                        <NavItem
+                            key={link.to}
+                            to={link.to}
+                            label={link.label}
+                            icon={link.icon}
+                            disabled={link.disabled}
+                        />
                     ))}
                 </nav>
             </div>
