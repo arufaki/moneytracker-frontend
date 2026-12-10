@@ -1,0 +1,94 @@
+import type { ReactNode } from "react";
+import { X } from "lucide-react";
+import { useDialog } from "../../../hooks/useDialog";
+
+interface FormDialogProps {
+    open: boolean;
+    /** id untuk `aria-labelledby` (mis. "wallet-dialog-title"). */
+    titleId: string;
+    title: string;
+    subtitle: string;
+    submitLabel: string;
+    onClose: () => void;
+    onSubmit: (e: React.SubmitEvent) => void;
+    children: ReactNode;
+}
+
+/**
+ * Kerangka dialog form (bottom-sheet di mobile, dialog tengah di
+ * desktop). Dipakai `WalletFormDialog` dan `CategoryFormDialog` yang
+ * sebelumnya menduplikasi overlay, header, tombol tutup, dan tombol
+ * aksi yang identik. Isi field tetap di dialog masing-masing; yang
+ * disamakan di sini hanya kerangkanya sehingga tampilan dan perilaku
+ * (termasuk Escape untuk menutup) identik.
+ */
+const FormDialog = ({
+    open,
+    titleId,
+    title,
+    subtitle,
+    submitLabel,
+    onClose,
+    onSubmit,
+    children,
+}: FormDialogProps) => {
+    useDialog({ open, onClose });
+
+    if (!open) return null;
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+            <button
+                type="button"
+                aria-label="Tutup dialog"
+                onClick={onClose}
+                className="absolute inset-0 bg-slate-900/40 cursor-pointer"
+            />
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                className="relative w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-xl"
+            >
+                <div className="flex items-start justify-between gap-4">
+                    <div>
+                        <h2 id={titleId} className="text-lg font-bold font-heading text-gray-900">
+                            {title}
+                        </h2>
+                        <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Tutup dialog"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                    >
+                        <X className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                </div>
+
+                <form onSubmit={onSubmit} noValidate className="mt-5 space-y-4">
+                    {children}
+
+                    <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            className="flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 cursor-pointer"
+                        >
+                            {submitLabel}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default FormDialog;
