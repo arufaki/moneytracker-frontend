@@ -72,6 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuthState({ user: null, accessToken: null });
     }, []);
 
+    const syncSession = useCallback(() => {
+        setAuthState(readStoredAuth());
+    }, []);
+
     const value = useMemo<AuthContextValue>(
         () => ({
             user: authState.user,
@@ -82,8 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             login,
             logout,
             refresh,
+            syncSession,
         }),
-        [authState, login, logout, refresh],
+        [authState, login, logout, refresh, syncSession],
     );
 
     return <AuthContext value={value}>{children}</AuthContext>;

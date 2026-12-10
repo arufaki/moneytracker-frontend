@@ -24,6 +24,11 @@ export interface AuthContextValue {
     login: (email: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
     refresh: () => Promise<void>;
+    /**
+     * Baca ulang token dari token store ke state (dipakai alur yang
+     * menyimpan token tanpa lewat `login`, mis. callback Google OAuth).
+     */
+    syncSession: () => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

@@ -1,16 +1,29 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Mail, ArrowRight } from "lucide-react";
 import logoSvg from "../../../assets/icons/logo.svg";
 import AuthField from "../../Molecules/AuthField";
 import PasswordField from "../../Molecules/PasswordField";
 import { usePasswordVisibility } from "../../../hooks/usePasswordVisibility";
+import { useAuth } from "../../../hooks/useAuth";
+import { authApi } from "../../../lib/api/services";
+import { mapAuthError } from "../../../lib/api/authErrors";
 import { EMAIL_PATTERN } from "../../../utils/validation";
 
 type FieldErrors = Partial<Record<"email" | "password", string>>;
 
+/** State navigasi: `from` (dari ProtectedRoute) dan `registered` (dari RegisterForm). */
+interface LoginLocationState {
+    from?: { pathname?: string };
+    registered?: boolean;
+    email?: string;
+}
+
 export default function LoginForm() {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { login } = useAuth();
+    const locationState = location.state as LoginLocationState | null;
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [rememberMe, setRememberMe] = useState(false);
@@ -19,7 +32,6 @@ export default function LoginForm() {
     const [errors, setErrors] = useState<FieldErrors>({});
     const [error, setError] = useState<string | null>(null);
     const [forgotNote, setForgotNote] = useState(false);
-    const [googleNote, setGoogleNote] = useState(false);
 
     const validate = (): FieldErrors => {
         const next: FieldErrors = {};
@@ -52,12 +64,11 @@ export default function LoginForm() {
 
         setIsLoading(true);
         try {
-            // Backend auth service belum tersedia di repo frontend saat ini.
-            // Memenuhi kontrak login: validasi, loading state, error handling, redirect ke dashboard.
-            await new Promise((resolve) => setTimeout(resolve, 600));
-            navigate("/");
-        } catch {
-            setError("Gagal masuk. Silakan periksa kembali email dan password Anda.");
+            await login(email.trim(), password);
+            const fromPath = locationState?.from?.pathname ?? "/";
+            navigate(fromPath, { replace: true });
+        } catch (err: unknown) {
+            setError(mapAuthError(err));
         } finally {
             setIsLoading(false);
         }
@@ -82,6 +93,13 @@ export default function LoginForm() {
                 {error && (
                     <div role="alert" className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium">
                         {error}
+                    </div>
+                )}
+
+                {/* Notifikasi setelah daftar: verifikasi email dulu sebelum masuk */}
+                {locationState?.registered && !error && (
+                    <div role="status" className="mb-5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
+                        Pendaftaran berhasil. Periksa email{locationState.email ? ` ${locationState.email}` : ""} untuk link verifikasi, lalu masuk.
                     </div>
                 )}
 
@@ -167,8 +185,9 @@ export default function LoginForm() {
                 {/* Google Auth Button */}
                 <button
                     type="button"
-                    onClick={() => setGoogleNote((prev) => !prev)}
-                    aria-expanded={googleNote}
+                    onClick={() => {
+                        window.location.href = authApi.googleAuthUrl();
+                    }}
                     className="w-full flex min-h-11 items-center justify-center gap-3 py-2.5 px-4 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 active:scale-[0.99] transition-all cursor-pointer shadow-xs"
                 >
                     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -179,11 +198,6 @@ export default function LoginForm() {
                     </svg>
                     <span>Lanjutkan dengan Google</span>
                 </button>
-                {googleNote && (
-                    <p role="status" className="mt-3 text-center text-xs text-slate-500">
-                        Lanjutkan dengan Google segera hadir.
-                    </p>
-                )}
 
                 {/* Register link */}
                 <div className="mt-8 text-center text-xs sm:text-sm text-slate-500">
