@@ -35,7 +35,7 @@ const MobileNav = () => {
                             <span
                                 className={`flex flex-col items-center justify-center gap-1 rounded-full px-3 py-1.5 transition-colors ${
                                     isActive
-                                        ? "bg-white text-primary shadow-sm"
+                                        ? "bg-white/20 text-white shadow-inner"
                                         : "text-white/75 hover:text-white"
                                 }`}
                             >
