@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Sparkles, Send, X } from "lucide-react";
 import ChatMessage from "../../Molecules/ChatMessage";
 import { useChat } from "../../../hooks/useChat";
+import { useEscapeKey } from "../../../hooks/useEscapeKey";
 
 interface ChatSidebarProps {
     isOpen: boolean;
@@ -23,14 +24,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
         }
     }, [messages, isTyping, isOpen]);
 
-    useEffect(() => {
-        if (!isOpen) return;
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        document.addEventListener("keydown", onKeyDown);
-        return () => document.removeEventListener("keydown", onKeyDown);
-    }, [isOpen, onClose]);
+    useEscapeKey(onClose, isOpen);
 
     const handleSendMessage = (e: React.FormEvent) => {
         e.preventDefault();

@@ -4,15 +4,16 @@ import { useNavigate } from "react-router-dom";
 import {
     User,
     Mail,
-    Lock,
-    Eye,
-    EyeOff,
     Bell,
     Globe,
     ShieldCheck,
     LogOut,
     Info,
 } from "lucide-react";
+import AuthField from "../components/Molecules/AuthField";
+import PasswordField from "../components/Molecules/PasswordField";
+import { usePasswordVisibility } from "../hooks/usePasswordVisibility";
+import { EMAIL_PATTERN } from "../utils/validation";
 
 const SETTINGS_KEY = "moneytracker-settings";
 
@@ -41,8 +42,6 @@ const loadSettings = (): StoredSettings => {
         return DEFAULT_SETTINGS;
     }
 };
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SectionCard = ({ title, description, icon: Icon, children }: {
     title: string;
@@ -105,7 +104,7 @@ const Settings = () => {
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-    const [showPasswords, setShowPasswords] = useState(false);
+    const { showPassword: showPasswords, toggleShowPassword } = usePasswordVisibility();
     const [passwordErrors, setPasswordErrors] = useState<{ current?: string; next?: string; confirm?: string }>({});
     const [passwordNote, setPasswordNote] = useState(false);
 
@@ -182,59 +181,37 @@ const Settings = () => {
                 </div>
 
                 <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
-                    <div className="space-y-1.5">
-                        <label htmlFor="settings-name" className="block text-xs font-medium text-slate-700 sm:text-sm">
-                            Nama Lengkap
-                        </label>
-                        <div className="relative flex items-center">
-                            <User size={18} className="pointer-events-none absolute left-3.5 text-slate-400" aria-hidden="true" />
-                            <input
-                                id="settings-name"
-                                type="text"
-                                value={name}
-                                onChange={(e) => {
-                                    setName(e.target.value);
-                                    setProfileNote(false);
-                                    if (profileErrors.name) setProfileErrors((prev) => ({ ...prev, name: undefined }));
-                                }}
-                                placeholder="Nama lengkap"
-                                autoComplete="name"
-                                aria-invalid={Boolean(profileErrors.name)}
-                                aria-describedby={profileErrors.name ? "settings-name-error" : undefined}
-                                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                            />
-                        </div>
-                        {profileErrors.name && (
-                            <p id="settings-name-error" className="text-xs text-rose-600">{profileErrors.name}</p>
-                        )}
-                    </div>
+                    <AuthField
+                        id="settings-name"
+                        label="Nama Lengkap"
+                        type="text"
+                        value={name}
+                        onChange={(value) => {
+                            setName(value);
+                            setProfileNote(false);
+                            if (profileErrors.name) setProfileErrors((prev) => ({ ...prev, name: undefined }));
+                        }}
+                        placeholder="Nama lengkap"
+                        autoComplete="name"
+                        icon={<User size={18} aria-hidden="true" />}
+                        error={profileErrors.name}
+                    />
 
-                    <div className="space-y-1.5">
-                        <label htmlFor="settings-email" className="block text-xs font-medium text-slate-700 sm:text-sm">
-                            Email
-                        </label>
-                        <div className="relative flex items-center">
-                            <Mail size={18} className="pointer-events-none absolute left-3.5 text-slate-400" aria-hidden="true" />
-                            <input
-                                id="settings-email"
-                                type="email"
-                                value={email}
-                                onChange={(e) => {
-                                    setEmail(e.target.value);
-                                    setProfileNote(false);
-                                    if (profileErrors.email) setProfileErrors((prev) => ({ ...prev, email: undefined }));
-                                }}
-                                placeholder="nama@email.com"
-                                autoComplete="email"
-                                aria-invalid={Boolean(profileErrors.email)}
-                                aria-describedby={profileErrors.email ? "settings-email-error" : undefined}
-                                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                            />
-                        </div>
-                        {profileErrors.email && (
-                            <p id="settings-email-error" className="text-xs text-rose-600">{profileErrors.email}</p>
-                        )}
-                    </div>
+                    <AuthField
+                        id="settings-email"
+                        label="Email"
+                        type="email"
+                        value={email}
+                        onChange={(value) => {
+                            setEmail(value);
+                            setProfileNote(false);
+                            if (profileErrors.email) setProfileErrors((prev) => ({ ...prev, email: undefined }));
+                        }}
+                        placeholder="nama@email.com"
+                        autoComplete="email"
+                        icon={<Mail size={18} aria-hidden="true" />}
+                        error={profileErrors.email}
+                    />
 
                     <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
                         <button
@@ -297,40 +274,21 @@ const Settings = () => {
                 icon={ShieldCheck}
             >
                 <form onSubmit={handleChangePassword} noValidate className="space-y-4">
-                    <div className="space-y-1.5">
-                        <label htmlFor="settings-current-password" className="block text-xs font-medium text-slate-700 sm:text-sm">
-                            Password Saat Ini
-                        </label>
-                        <div className="relative flex items-center">
-                            <Lock size={18} className="pointer-events-none absolute left-3.5 text-slate-400" aria-hidden="true" />
-                            <input
-                                id="settings-current-password"
-                                type={showPasswords ? "text" : "password"}
-                                value={currentPassword}
-                                onChange={(e) => {
-                                    setCurrentPassword(e.target.value);
-                                    setPasswordNote(false);
-                                    if (passwordErrors.current) setPasswordErrors((prev) => ({ ...prev, current: undefined }));
-                                }}
-                                placeholder="Masukkan password saat ini"
-                                autoComplete="current-password"
-                                aria-invalid={Boolean(passwordErrors.current)}
-                                aria-describedby={passwordErrors.current ? "settings-current-password-error" : undefined}
-                                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-12 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowPasswords((prev) => !prev)}
-                                aria-label={showPasswords ? "Sembunyikan password" : "Tampilkan password"}
-                                className="absolute right-1 flex h-11 w-11 items-center justify-center text-slate-400 transition-colors hover:text-slate-600 cursor-pointer"
-                            >
-                                {showPasswords ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-                            </button>
-                        </div>
-                        {passwordErrors.current && (
-                            <p id="settings-current-password-error" className="text-xs text-rose-600">{passwordErrors.current}</p>
-                        )}
-                    </div>
+                    <PasswordField
+                        id="settings-current-password"
+                        label="Password Saat Ini"
+                        value={currentPassword}
+                        onChange={(value) => {
+                            setCurrentPassword(value);
+                            setPasswordNote(false);
+                            if (passwordErrors.current) setPasswordErrors((prev) => ({ ...prev, current: undefined }));
+                        }}
+                        placeholder="Masukkan password saat ini"
+                        autoComplete="current-password"
+                        error={passwordErrors.current}
+                        showPassword={showPasswords}
+                        onToggleShowPassword={toggleShowPassword}
+                    />
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
