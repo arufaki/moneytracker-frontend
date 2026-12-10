@@ -5,6 +5,8 @@ import logoSvg from "../../../assets/icons/logo.svg";
 import AuthField from "../../Molecules/AuthField";
 import PasswordField from "../../Molecules/PasswordField";
 import { usePasswordVisibility } from "../../../hooks/usePasswordVisibility";
+import { authApi } from "../../../lib/api/services";
+import { mapAuthError } from "../../../lib/api/authErrors";
 import { EMAIL_PATTERN } from "../../../utils/validation";
 
 type FieldErrors = Partial<Record<"email" | "name" | "password", string>>;
@@ -56,13 +58,16 @@ export default function RegisterForm() {
 
         setIsLoading(true);
         try {
-            // Backend registrasi belum tersedia. Ganti simulasi ini dengan
-            // pemanggilan API registrasi menggunakan payload:
-            // { email: email.trim(), name: name.trim(), password }
-            await new Promise((resolve) => setTimeout(resolve, 600));
-            navigate("/login");
-        } catch {
-            setError("Gagal mendaftar. Silakan coba lagi.");
+            await authApi.register({
+                email: email.trim(),
+                name: name.trim(),
+                password,
+            });
+            navigate("/login", {
+                state: { registered: true, email: email.trim() },
+            });
+        } catch (err: unknown) {
+            setError(mapAuthError(err));
         } finally {
             setIsLoading(false);
         }

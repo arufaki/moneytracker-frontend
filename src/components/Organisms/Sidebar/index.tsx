@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import logoSvg from "../../../assets/icons/logo.svg";
 import NavItem from "../../Molecules/NavItem";
 import { NAV_LINKS } from "../../../constants/navigation";
+import { useAuth } from "../../../hooks/useAuth";
 
 const Sidebar = () => {
     const navigate = useNavigate();
+    const { logout } = useAuth();
     return (
         <aside className="hidden min-[721px]:flex flex-col items-center justify-between m-4 rounded-3xl bg-primary py-6 px-3 shadow-2xl shadow-primary/40 w-18 shrink-0 z-10">
             {/* Logo */}
@@ -33,7 +35,10 @@ const Sidebar = () => {
                 type="button"
                 title="Logout"
                 aria-label="Logout"
-                onClick={() => navigate("/login")}
+                onClick={async () => {
+                    await logout();
+                    navigate("/login", { replace: true });
+                }}
                 className="group relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white/70 cursor-pointer"
             >
                 <LogOut size={22} color="var(--color-base-bg)" strokeWidth={1.8} className="transition-transform duration-200 group-hover:scale-110" />

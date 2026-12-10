@@ -13,6 +13,7 @@ import {
 import AuthField from "../components/Molecules/AuthField";
 import PasswordField from "../components/Molecules/PasswordField";
 import { usePasswordVisibility } from "../hooks/usePasswordVisibility";
+import { useAuth } from "../hooks/useAuth";
 import { EMAIL_PATTERN } from "../utils/validation";
 
 const SETTINGS_KEY = "moneytracker-settings";
@@ -95,6 +96,7 @@ const ToggleRow = ({ label, description, checked, onChange }: {
 
 const Settings = () => {
     const navigate = useNavigate();
+    const { logout } = useAuth();
     const [settings, setSettings] = useState<StoredSettings>(loadSettings);
     const [name, setName] = useState(settings.name);
     const [email, setEmail] = useState(settings.email);
@@ -357,7 +359,10 @@ const Settings = () => {
                 <div className="border-t border-slate-100 pt-4">
                     <button
                         type="button"
-                        onClick={() => navigate("/login")}
+                        onClick={async () => {
+                            await logout();
+                            navigate("/login", { replace: true });
+                        }}
                         className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-danger/30 px-4 py-2.5 text-sm font-semibold text-danger transition-colors hover:bg-rose-50 cursor-pointer sm:w-auto"
                     >
                         <LogOut size={16} aria-hidden="true" />
