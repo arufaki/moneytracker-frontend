@@ -78,9 +78,9 @@ const CategoryChart = ({
       </div>
 
       {/* Content Body: Chart + Legend */}
-      <div className="flex flex-col lg:flex-row items-center gap-6 flex-1">
+      <div className="flex flex-col 2xl:flex-row items-center gap-6 flex-1">
         {/* Doughnut Chart with Center Info */}
-        <div className="relative w-48 h-48 sm:w-56 sm:h-56 shrink-0 flex items-center justify-center">
+        <div className="relative aspect-square w-48 max-w-full shrink-0 flex items-center justify-center">
           <Doughnut data={chartData} options={chartOptions} />
 
           {/* Center Overlay Text */}
