@@ -1,9 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=Roboto:wght@400;500;700;900&display=swap");
 @import "tailwindcss";
 
 @theme {
-    --font-heading: "Roboto", "Segoe UI", system-ui, sans-serif;
+    --font-heading: "Montserrat", "Roboto", "Segoe UI", system-ui, sans-serif;
     --font-sans: "Segoe UI", system-ui, sans-serif;
+    --font-plus-jakarta: "Plus Jakarta Sans", "Montserrat", sans-serif;
 
     --color-primary: #8a6be0;
     --color-secondary: #43b581;
