@@ -1,18 +1,20 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, User, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Mail, User, ArrowRight } from "lucide-react";
 import logoSvg from "../../../assets/icons/logo.svg";
+import AuthField from "../../Molecules/AuthField";
+import PasswordField from "../../Molecules/PasswordField";
+import { usePasswordVisibility } from "../../../hooks/usePasswordVisibility";
+import { EMAIL_PATTERN } from "../../../utils/validation";
 
 type FieldErrors = Partial<Record<"email" | "name" | "password", string>>;
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterForm() {
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [name, setName] = useState("");
     const [password, setPassword] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
+    const { showPassword, toggleShowPassword } = usePasswordVisibility();
     const [isLoading, setIsLoading] = useState(false);
     const [errors, setErrors] = useState<FieldErrors>({});
     const [error, setError] = useState<string | null>(null);
@@ -88,94 +90,50 @@ export default function RegisterForm() {
                 )}
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                    {/* Email Field */}
-                    <div className="space-y-1.5">
-                        <label htmlFor="register-email" className="block text-xs sm:text-sm font-medium text-slate-700">Email</label>
-                        <div className="relative flex items-center">
-                            <div className="absolute left-3.5 pointer-events-none text-slate-400">
-                                <Mail size={18} strokeWidth={1.8} />
-                            </div>
-                            <input
-                                id="register-email"
-                                type="email"
-                                value={email}
-                                onChange={(e) => {
-                                    setEmail(e.target.value);
-                                    clearFieldError("email");
-                                }}
-                                placeholder="nama@email.com"
-                                autoComplete="email"
-                                aria-invalid={Boolean(errors.email)}
-                                aria-describedby={errors.email ? "register-email-error" : undefined}
-                                className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                            />
-                        </div>
-                        {errors.email && (
-                            <p id="register-email-error" className="text-xs text-rose-600">{errors.email}</p>
-                        )}
-                    </div>
+                    <AuthField
+                        id="register-email"
+                        label="Email"
+                        type="email"
+                        value={email}
+                        onChange={(value) => {
+                            setEmail(value);
+                            clearFieldError("email");
+                        }}
+                        placeholder="nama@email.com"
+                        autoComplete="email"
+                        icon={<Mail size={18} strokeWidth={1.8} />}
+                        error={errors.email}
+                    />
 
-                    {/* Full Name Field */}
-                    <div className="space-y-1.5">
-                        <label htmlFor="register-name" className="block text-xs sm:text-sm font-medium text-slate-700">Nama Lengkap</label>
-                        <div className="relative flex items-center">
-                            <div className="absolute left-3.5 pointer-events-none text-slate-400">
-                                <User size={18} strokeWidth={1.8} />
-                            </div>
-                            <input
-                                id="register-name"
-                                type="text"
-                                value={name}
-                                onChange={(e) => {
-                                    setName(e.target.value);
-                                    clearFieldError("name");
-                                }}
-                                placeholder="Budi Santoso"
-                                autoComplete="name"
-                                aria-invalid={Boolean(errors.name)}
-                                aria-describedby={errors.name ? "register-name-error" : undefined}
-                                className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                            />
-                        </div>
-                        {errors.name && (
-                            <p id="register-name-error" className="text-xs text-rose-600">{errors.name}</p>
-                        )}
-                    </div>
+                    <AuthField
+                        id="register-name"
+                        label="Nama Lengkap"
+                        type="text"
+                        value={name}
+                        onChange={(value) => {
+                            setName(value);
+                            clearFieldError("name");
+                        }}
+                        placeholder="Budi Santoso"
+                        autoComplete="name"
+                        icon={<User size={18} strokeWidth={1.8} />}
+                        error={errors.name}
+                    />
 
-                    {/* Password Field */}
-                    <div className="space-y-1.5">
-                        <label htmlFor="register-password" className="block text-xs sm:text-sm font-medium text-slate-700">Password</label>
-                        <div className="relative flex items-center">
-                            <div className="absolute left-3.5 pointer-events-none text-slate-400">
-                                <Lock size={18} strokeWidth={1.8} />
-                            </div>
-                            <input
-                                id="register-password"
-                                type={showPassword ? "text" : "password"}
-                                value={password}
-                                onChange={(e) => {
-                                    setPassword(e.target.value);
-                                    clearFieldError("password");
-                                }}
-                                placeholder="Minimal 8 karakter"
-                                autoComplete="new-password"
-                                aria-invalid={Boolean(errors.password)}
-                                aria-describedby={errors.password ? "register-password-error" : undefined}
-                                className="w-full pl-10 pr-12 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(!showPassword)}
-                                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                                className="absolute right-1 flex h-11 w-11 items-center justify-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
-                            >
-                                {showPassword ? <EyeOff size={18} strokeWidth={1.8} /> : <Eye size={18} strokeWidth={1.8} />}
-                            </button>
-                        </div>
-                        {errors.password && (
-                            <p id="register-password-error" className="text-xs text-rose-600">{errors.password}</p>
-                        )}
-                    </div>
+                    <PasswordField
+                        id="register-password"
+                        label="Password"
+                        value={password}
+                        onChange={(value) => {
+                            setPassword(value);
+                            clearFieldError("password");
+                        }}
+                        placeholder="Minimal 8 karakter"
+                        autoComplete="new-password"
+                        error={errors.password}
+                        showPassword={showPassword}
+                        onToggleShowPassword={toggleShowPassword}
+                    />
 
                     {/* Submit Button */}
                     <button
