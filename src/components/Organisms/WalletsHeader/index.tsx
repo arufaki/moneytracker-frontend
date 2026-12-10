@@ -18,7 +18,7 @@ const WalletsHeader = ({ onAddWallet }: WalletsHeaderProps) => {
 
       <button
         onClick={onAddWallet}
-        className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/90 transition-colors cursor-pointer self-start sm:self-auto"
+        className="flex min-h-11 items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/90 transition-colors cursor-pointer self-start sm:self-auto"
       >
         <Plus className="w-4 h-4" />
         <span>Tambah Wallet</span>
