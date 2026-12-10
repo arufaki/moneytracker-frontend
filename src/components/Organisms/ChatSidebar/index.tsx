@@ -46,8 +46,8 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
             aria-label="Chat AI"
             aria-hidden={!isOpen}
             inert={!isOpen}
-            className={`fixed inset-x-3 top-3 bottom-3 z-40 flex flex-col rounded-xl bg-white shadow-2xl border border-slate-100 transition-all duration-300 ease-in-out sm:inset-x-auto sm:right-4 sm:top-4 sm:bottom-4 sm:w-120 ${
-                isOpen ? "translate-x-0 opacity-100" : "translate-x-125 opacity-0 pointer-events-none"
+            className={`fixed inset-x-3 top-3 bottom-3 z-40 flex flex-col rounded-xl bg-white shadow-2xl border border-slate-100 transition-all duration-300 ease-in-out lg:inset-x-auto lg:right-4 lg:top-4 lg:bottom-4 lg:w-120 ${
+                isOpen ? "translate-x-0 opacity-100" : "translate-x-[110%] opacity-0 pointer-events-none"
             }`}
         >
             {/* Header */}
@@ -79,7 +79,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
             </div>
 
             {/* Chat Body (Messages List) */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-2 scrollbar-thin [scrollbar-color:var(--color-slate-300)_transparent]">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2 [scrollbar-width:thin] [scrollbar-color:var(--color-slate-300)_transparent]">
                 {messages.map((msg) => (
                     <ChatMessage key={msg.id} message={msg} />
                 ))}

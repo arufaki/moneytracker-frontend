@@ -20,7 +20,7 @@ const MainLayout = () => {
             {/* Main Content Area */}
             <main
                 className={`flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto transition-all duration-300 ${
-                    isChatOpen ? "lg:pr-125" : ""
+                    isChatOpen ? "lg:pr-132" : ""
                 }`}
             >
                 <Outlet />
