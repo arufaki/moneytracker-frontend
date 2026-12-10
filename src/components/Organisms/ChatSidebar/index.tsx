@@ -79,7 +79,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
             </div>
 
             {/* Chat Body (Messages List) */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-2 [scrollbar-width:thin] [scrollbar-color:var(--color-slate-300)_transparent]">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2 scrollbar-thin [scrollbar-color:var(--color-slate-300)_transparent]">
                 {messages.map((msg) => (
                     <ChatMessage key={msg.id} message={msg} />
                 ))}
