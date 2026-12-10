@@ -43,7 +43,7 @@ const WalletOverview = ({ wallets }: WalletOverviewProps) => {
             </div>
 
             {/* Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {wallets.map((wallet) => {
                     const config = getWalletConfig(wallet.name);
                     const IconComponent = config.icon;
@@ -61,7 +61,7 @@ const WalletOverview = ({ wallets }: WalletOverviewProps) => {
                                     navigate("/wallets");
                                 }
                             }}
-                            className="bg-white cursor-pointer rounded-xl p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between min-h-32.5 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary"
+                            className="bg-white cursor-pointer rounded-xl p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between min-h-32.5 min-w-0 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary"
                         >
                             {/* Top Row: Icon */}
                             <div className="flex items-start justify-between">
