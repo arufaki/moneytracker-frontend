@@ -12,5 +12,5 @@ export const NAV_LINKS: NavLinkItem[] = [
     { to: "/", label: "Dashboard", icon: LayoutDashboard },
     { to: "/wallets", label: "Wallets", icon: Wallet },
     { to: "/categories", label: "Categories", icon: Tag },
-    { to: "/settings", label: "Settings", icon: Settings, disabled: true },
+    { to: "/settings", label: "Settings", icon: Settings },
 ];
