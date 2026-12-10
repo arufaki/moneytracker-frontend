@@ -81,7 +81,11 @@ export default function RegisterForm() {
                 </div>
 
                 {/* Error Alert */}
-                {error && <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium">{error}</div>}
+                {error && (
+                    <div role="alert" className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-medium">
+                        {error}
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
                     {/* Email Field */}
@@ -103,11 +107,11 @@ export default function RegisterForm() {
                                 autoComplete="email"
                                 aria-invalid={Boolean(errors.email)}
                                 aria-describedby={errors.email ? "register-email-error" : undefined}
-                                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                                className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                             />
                         </div>
                         {errors.email && (
-                            <p id="register-email-error" className="text-[11px] text-rose-600">{errors.email}</p>
+                            <p id="register-email-error" className="text-xs text-rose-600">{errors.email}</p>
                         )}
                     </div>
 
@@ -130,11 +134,11 @@ export default function RegisterForm() {
                                 autoComplete="name"
                                 aria-invalid={Boolean(errors.name)}
                                 aria-describedby={errors.name ? "register-name-error" : undefined}
-                                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                                className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                             />
                         </div>
                         {errors.name && (
-                            <p id="register-name-error" className="text-[11px] text-rose-600">{errors.name}</p>
+                            <p id="register-name-error" className="text-xs text-rose-600">{errors.name}</p>
                         )}
                     </div>
 
@@ -157,19 +161,19 @@ export default function RegisterForm() {
                                 autoComplete="new-password"
                                 aria-invalid={Boolean(errors.password)}
                                 aria-describedby={errors.password ? "register-password-error" : undefined}
-                                className="w-full pl-10 pr-11 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                                className="w-full pl-10 pr-12 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
                                 aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                                className="absolute right-3.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                                className="absolute right-1 flex h-11 w-11 items-center justify-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
                             >
                                 {showPassword ? <EyeOff size={18} strokeWidth={1.8} /> : <Eye size={18} strokeWidth={1.8} />}
                             </button>
                         </div>
                         {errors.password && (
-                            <p id="register-password-error" className="text-[11px] text-rose-600">{errors.password}</p>
+                            <p id="register-password-error" className="text-xs text-rose-600">{errors.password}</p>
                         )}
                     </div>
 
