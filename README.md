@@ -1,78 +1,61 @@
-# React + TypeScript + Vite
+# Money Tracker AI — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi web untuk mencatat transaksi, memantau saldo, dan memahami pengeluaran — dengan asisten chat AI berbahasa Indonesia.
 
-Currently, two official plugins are available:
+Backend: [moneytracker-backend](https://github.com/arufaki/moneytracker-backend) (Go + Gin + Gemini).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React 19 + TypeScript + Vite 8
+- Tailwind CSS 4 (tema di `src/index.css`: primary `#8a6be0`, secondary `#43b581`, tertiary `#f47fa8`)
+- React Router 7, Chart.js + react-chartjs-2, lucide-react (satu-satunya paket ikon)
+- React Compiler (via babel-plugin-react-compiler)
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Cara Menjalankan
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+bun install
+bun run dev        # mode pengembangan
+bun run build      # build produksi (tsc + vite build)
+bun run lint       # eslint
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Butuh Node 20+ atau Bun 1.x.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Halaman
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Route         | Isi                                                        |
+| ------------- | ---------------------------------------------------------- |
+| `/login`      | Masuk (email + password, Google segera hadir)              |
+| `/register`   | Daftar akun baru                                           |
+| `/`           | Dashboard: ringkasan, chart pengeluaran, status budget     |
+| `/wallets`    | Daftar wallet + tambah/edit/hapus                          |
+| `/categories` | Daftar kategori + tambah/edit/hapus                        |
+| `/settings`   | Profil, preferensi notifikasi, keamanan, tentang aplikasi  |
+
+Chat AI mengambang di semua halaman dalam layout utama.
+
+## Struktur
 
 ```
+src/
+  components/
+    Layouts/      MainLayout (sidebar + bottom nav mobile + chat)
+    Molecules/    NavItem, WalletCard, CategoryCard, ChatMessage,
+                  ChatBubbleButton, FilterMenu
+    Organisms/    Sidebar, MobileNav, LoginForm, LoginHero, RegisterForm,
+                  SummaryCards, CategoryChart, BudgetStatus, WalletOverview,
+                  WalletsHeader/List/Summary, CategoriesHeader/List/Summary,
+                  ChatSidebar, WalletFormDialog, CategoryFormDialog
+  constants/      navigation.ts, categoryConfig.ts
+  data/           dummyDashboard.ts, dummyCategories.ts, chatDummyData.ts
+  hooks/          useChat.ts
+  pages/          Dashboard, Wallets, Categories, Settings, Login, Register
+  types/          chat.ts
+  utils/          format.ts
+```
+
+## Status
+
+- **Fase 1 — selesai**: seluruh UI/UX dirapikan mobile-first (320/768/1024/1440), semua kontrol berfungsi di UI lokal, tanpa emoji, ikon hanya dari `lucide-react`. Data masih dummy/lokal.
+- **Fase 2 — ditahan**: integrasi backend (`POST /api/chat`, `/api/wallets`, `/api/categories`, `/api/summary`, auth) menunggu instruksi lanjutan. Belum ada API client, `.env`, atau `VITE_API_URL` di repo ini.

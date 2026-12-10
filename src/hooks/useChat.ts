@@ -1,9 +1,19 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { chatDummyData } from "../data/chatDummyData";
 import type { ChatMessageItem } from "../types/chat";
 
 export function useChat(initialMessages: ChatMessageItem[] = chatDummyData) {
     const [messages, setMessages] = useState<ChatMessageItem[]>(initialMessages);
+    const [isTyping, setIsTyping] = useState(false);
+    const replyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (replyTimeoutRef.current) {
+                clearTimeout(replyTimeoutRef.current);
+            }
+        };
+    }, []);
 
     const sendMessage = (content: string) => {
         if (!content.trim()) return;
@@ -19,9 +29,10 @@ export function useChat(initialMessages: ChatMessageItem[] = chatDummyData) {
         };
 
         setMessages((prev) => [...prev, userMsg]);
+        setIsTyping(true);
 
         // Simulated AI response
-        setTimeout(() => {
+        replyTimeoutRef.current = setTimeout(() => {
             const aiMsg: ChatMessageItem = {
                 id: (Date.now() + 1).toString(),
                 role: "ai",
@@ -29,11 +40,13 @@ export function useChat(initialMessages: ChatMessageItem[] = chatDummyData) {
                 timestamp: timeStr,
             };
             setMessages((prev) => [...prev, aiMsg]);
+            setIsTyping(false);
         }, 800);
     };
 
     return {
         messages,
+        isTyping,
         sendMessage,
     };
 }

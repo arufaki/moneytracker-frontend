@@ -1,4 +1,4 @@
-import { TrendingUp, Wallet } from "lucide-react";
+import { TrendingUp, Wallet, ArrowUpRight } from "lucide-react";
 import type { SummaryData } from "../../../data/dummyDashboard";
 import { formatRupiah } from "../../../utils/format";
 
@@ -12,7 +12,7 @@ export const SummaryCards = ({ data }: SummaryCardsProps) => {
             key: "income",
             label: "Total Income",
             amount: data.income,
-            growth: data.income_growth_percentage ?? 12,
+            growth: data.income_growth_percentage,
             icon: TrendingUp,
             iconClass: "",
             bgClass: "bg-emerald-100/80",
@@ -22,7 +22,7 @@ export const SummaryCards = ({ data }: SummaryCardsProps) => {
             key: "expense",
             label: "Total Expense",
             amount: data.expense,
-            growth: data.expense_growth_percentage ?? 8,
+            growth: data.expense_growth_percentage,
             icon: TrendingUp,
             iconClass: "rotate-45",
             bgClass: "bg-rose-100/80",
@@ -32,7 +32,7 @@ export const SummaryCards = ({ data }: SummaryCardsProps) => {
             key: "net_balance",
             label: "Net Balance",
             amount: data.net_balance,
-            growth: data.net_balance_growth_percentage ?? 15,
+            growth: data.net_balance_growth_percentage,
             icon: Wallet,
             iconClass: "",
             bgClass: "bg-purple-100/80",
@@ -41,24 +41,28 @@ export const SummaryCards = ({ data }: SummaryCardsProps) => {
     ];
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
             {cards.map((card) => {
                 const IconComponent = card.icon;
                 return (
-                    <div key={card.key} className="relative overflow-hidden bg-white rounded-xl p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between min-h-35">
+                    <div key={card.key} className="relative overflow-hidden bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between min-h-35">
                         <div className="flex items-center gap-4">
                             <div className={`w-12 h-12 rounded-full ${card.bgClass} flex items-center justify-center ${card.textClass} shrink-0`}>
-                                <IconComponent className={`w-6 h-6 ${card.iconClass}`} />
+                                <IconComponent className={`w-6 h-6 ${card.iconClass}`} aria-hidden="true" />
                             </div>
-                            <div>
+                            <div className="min-w-0">
                                 <span className="text-xs font-medium text-gray-400 block mb-1">{card.label}</span>
-                                <h2 className="text-xl sm:text-2xl font-bold font-heading text-gray-900">{formatRupiah(card.amount)}</h2>
+                                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold font-heading text-gray-900">{formatRupiah(card.amount)}</h2>
                             </div>
                         </div>
-                        <div className={`mt-4 flex items-center text-xs font-semibold ${card.textClass} gap-1`}>
-                            <span>↗</span>
-                            <span>+{card.growth}% dari bulan lalu</span>
-                        </div>
+                        {card.growth !== undefined ? (
+                            <div className={`mt-4 flex items-center text-xs font-semibold ${card.textClass} gap-1`}>
+                                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>+{card.growth}% dari bulan lalu</span>
+                            </div>
+                        ) : (
+                            <div className="mt-4 text-xs font-medium text-gray-400">Belum ada data bulan lalu</div>
+                        )}
                     </div>
                 );
             })}
