@@ -64,9 +64,10 @@ export default function LoginForm() {
     return (
         <div className="flex-1 w-full lg:flex-[0.5] bg-white border border-slate-100 flex flex-col">
             <div className="flex-1 flex flex-col justify-center p-6 sm:p-10 lg:p-20">
-                {/* Logo Icon */}
-                <div className="flex justify-center mb-6">
+                {/* Logo Icon + App Name (nama tampil di mobile saja) */}
+                <div className="flex flex-col items-center gap-2 mb-6">
                     <img src={logoSvg} alt="Money Tracker AI" className="w-12 h-12 object-contain" />
+                    <span className="text-base font-bold tracking-tight text-slate-900 lg:hidden">Money Tracker AI</span>
                 </div>
 
                 {/* Heading */}
