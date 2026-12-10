@@ -16,7 +16,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                     <p className="text-xs sm:text-sm font-medium leading-relaxed whitespace-pre-line">{message.content}</p>
                     <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-white/75">
                         <span>{message.timestamp}</span>
-                        <CheckCheck size={13} className="text-white/90" />
+                        <CheckCheck size={13} className="text-white/90" aria-hidden="true" />
                     </div>
                 </div>
             </div>
@@ -26,7 +26,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
     return (
         <div className="flex items-start gap-2.5 mb-4">
             <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-                <Sparkles size={16} />
+                <Sparkles size={16} aria-hidden="true" />
             </div>
 
             <div className="flex-1 max-w-[88%]">
