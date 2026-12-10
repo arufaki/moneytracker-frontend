@@ -7,7 +7,7 @@ import { NAV_LINKS } from "../../../constants/navigation";
 const Sidebar = () => {
     const navigate = useNavigate();
     return (
-        <aside className="hidden lg:flex flex-col items-center justify-between m-4 rounded-2xl bg-primary py-6 px-3 shadow-2xl shadow-primary/40 w-18 shrink-0 z-10">
+        <aside className="hidden min-[721px]:flex flex-col items-center justify-between m-4 rounded-2xl bg-primary py-6 px-3 shadow-2xl shadow-primary/40 w-18 shrink-0 z-10">
             {/* Logo */}
             <div className="flex flex-col items-center gap-6 w-full">
                 <div className="flex items-center justify-center w-11 h-11 rounded-xl mb-2">

@@ -13,17 +13,19 @@ const MainLayout = () => {
     );
 
     return (
-        <div className="relative flex h-dvh w-full flex-col lg:flex-row bg-base-bg overflow-hidden">
+        <div className="relative flex h-dvh w-full flex-col min-[721px]:flex-row bg-base-bg overflow-hidden">
             {/* Left Sidebar (desktop) */}
             <Sidebar />
 
             {/* Main Content Area */}
             <main
-                className={`flex-1 min-w-0 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 overflow-y-auto transition-all duration-300 ${
+                className={`flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto transition-all duration-300 ${
                     isChatOpen ? "lg:pr-125" : ""
                 }`}
             >
                 <Outlet />
+                {/* Spacer agar konten tidak tertutup bottom nav floating (≤720px) */}
+                <div aria-hidden="true" className="h-24 min-[721px]:hidden" />
             </main>
 
             {/* Bottom Navigation (mobile) */}
