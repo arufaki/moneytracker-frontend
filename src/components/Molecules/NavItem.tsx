@@ -17,7 +17,7 @@ const NavItem = ({ to, label, icon: Icon, disabled }: NavItemProps) => {
                 className="group relative flex items-center justify-center w-11 h-11 rounded-xl opacity-40 cursor-not-allowed"
             >
                 <Icon size={22} color="var(--color-base-bg)" strokeWidth={1.8} />
-                <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 z-50">
+                <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 z-50">
                     {label} (Coming Soon)
                 </span>
             </div>
@@ -30,7 +30,7 @@ const NavItem = ({ to, label, icon: Icon, disabled }: NavItemProps) => {
             end={to === "/"}
             title={label}
             className={({ isActive }) =>
-                `group relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 ${
+                `group relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 focus-visible:outline-2 focus-visible:outline-white/70 ${
                     isActive
                         ? "bg-white/20 shadow-inner"
                         : "hover:bg-white/10"
@@ -46,7 +46,7 @@ const NavItem = ({ to, label, icon: Icon, disabled }: NavItemProps) => {
                         strokeWidth={isActive ? 2.5 : 1.8}
                     />
                     {/* Tooltip */}
-                    <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 z-50">
+                    <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 z-50">
                         {label}
                     </span>
                 </>
