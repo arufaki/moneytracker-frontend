@@ -1,0 +1,158 @@
+/**
+ * DTO 1:1 dari backend Go (moneytracker-backend).
+ *
+ * Sumber: `models/*.go`, `controllers/*_controller.go`, dan `routes/routes.go`
+ * di repo backend. Key JSON dipertahankan snake_case persis seperti yang
+ * dikirim backend, tidak ada mapping/camelCase di layer ini.
+ *
+ * Catatan:
+ * - Semua tanggal Go `time.Time` diterima sebagai string ISO 8601.
+ * - `Category.budget_limit` ada di respons, tapi endpoint create kategori
+ *   TIDAK menerima `budget_limit` (hanya `name` + `type`), lihat
+ *   `CreateCategoryInput`.
+ * - Backend TIDAK punya endpoint profil (`/api/me`); identitas user di
+ *   frontend hanya berasal dari klaim `user_id` di JWT (lihat tokenStore).
+ */
+
+export type TransactionType = "income" | "expense";
+
+export type ActionType =
+    | "add_transaction"
+    | "set_balance"
+    | "create_wallet"
+    | "delete_wallet";
+
+export type IntentType = "record_transaction" | "manage_wallet" | "unknown";
+
+export interface User {
+    id: number;
+    email: string;
+    name: string;
+    google_id?: string;
+    is_verified: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface Wallet {
+    id: number;
+    user_id: number;
+    name: string;
+    balance: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface Category {
+    id: number;
+    /** null/absent untuk kategori global (bawaan sistem). */
+    user_id?: number;
+    name: string;
+    type: TransactionType;
+    budget_limit: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface Transaction {
+    id: number;
+    wallet_id: number;
+    wallet: Wallet;
+    category_id: number;
+    category: Category;
+    amount: number;
+    type: TransactionType;
+    description: string;
+    created_at: string;
+}
+
+export interface ParsedAction {
+    action: ActionType;
+    amount?: number;
+    balance?: number;
+    type?: TransactionType;
+    category?: string;
+    wallet?: string;
+    description?: string;
+}
+
+export interface ParsedIntent {
+    intent: IntentType;
+    actions: ParsedAction[];
+}
+
+export interface ChatRequest {
+    /** Pesan natural (Bahasa Indonesia), maks. 500 karakter. */
+    message: string;
+}
+
+export interface ChatResponse {
+    success: boolean;
+    message: string;
+    transaction?: Transaction;
+    transactions?: Transaction[];
+    updated_wallet?: Wallet;
+    parsed_intent?: ParsedIntent;
+}
+
+export interface CategoryBreakdown {
+    category_name: string;
+    total: number;
+    percentage: number;
+    budget_limit: number;
+    is_over_budget: boolean;
+}
+
+export interface MonthlySummary {
+    month: number;
+    year: number;
+    income: number;
+    expense: number;
+    net_balance: number;
+    breakdown: CategoryBreakdown[];
+}
+
+export interface AuthTokens {
+    access_token: string;
+    refresh_token: string;
+}
+
+export interface MessageResponse {
+    message: string;
+}
+
+export interface RegisterInput {
+    email: string;
+    name: string;
+    password: string;
+}
+
+export interface LoginInput {
+    email: string;
+    password: string;
+}
+
+export interface RefreshInput {
+    refresh_token: string;
+}
+
+export interface CreateWalletInput {
+    name: string;
+    balance: number;
+}
+
+export interface CreateCategoryInput {
+    name: string;
+    type: TransactionType;
+}
+
+export interface HealthStatus {
+    status: string;
+    db_status: string;
+}
+
+/** Amplop respons list/detail: `{ "data": ... }`, kadang + `message`. */
+export interface DataResponse<T> {
+    data: T;
+    message?: string;
+}
