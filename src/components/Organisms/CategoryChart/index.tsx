@@ -1,11 +1,14 @@
-import { useMemo } from "react";
-import { ChevronDown } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import type { TooltipItem } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
 import type { CategoryBreakdown } from "../../../data/dummyDashboard";
 import { formatRupiah } from "../../../utils/format";
 import { getCategoryConfig } from "../../../constants/categoryConfig";
+import FilterMenu from "../../Molecules/FilterMenu";
+
+const PERIOD_OPTIONS = ["Bulan Ini", "Bulan Lalu", "3 Bulan Terakhir"];
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -18,8 +21,9 @@ interface CategoryChartProps {
 const CategoryChart = ({
   categories,
   totalExpense,
-  growthPercent = 8,
+  growthPercent,
 }: CategoryChartProps) => {
+  const [period, setPeriod] = useState(PERIOD_OPTIONS[0]);
   const chartData = useMemo(
     () => ({
       labels: categories.map((cat) => cat.category_name),
@@ -58,16 +62,19 @@ const CategoryChart = ({
   );
 
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
+    <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
       {/* Card Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-bold font-heading text-gray-900">
+      <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+        <h3 className="text-base sm:text-lg font-bold font-heading text-gray-900">
           Pengeluaran per Kategori
         </h3>
-        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-600 cursor-pointer hover:bg-gray-50 transition-colors">
-          <span>Bulan Ini</span>
-          <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-        </button>
+        <FilterMenu
+          options={PERIOD_OPTIONS}
+          value={period}
+          onChange={setPeriod}
+          label="Pilih periode pengeluaran per kategori"
+          buttonLabel={<span>{period}</span>}
+        />
       </div>
 
       {/* Content Body: Chart + Legend */}
@@ -86,7 +93,7 @@ const CategoryChart = ({
             </span>
             {growthPercent !== undefined && (
               <span className="mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-danger text-[11px] font-semibold inline-flex items-center gap-0.5">
-                <span>↗</span> +{growthPercent}%
+                <ArrowUpRight className="w-3 h-3" aria-hidden="true" /> +{growthPercent}%
               </span>
             )}
           </div>

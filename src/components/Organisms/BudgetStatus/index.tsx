@@ -1,24 +1,32 @@
-import { ChevronDown } from "lucide-react";
+import { useState } from "react";
 import type { CategoryBreakdown } from "../../../data/dummyDashboard";
 import { formatRupiah } from "../../../utils/format";
 import { getCategoryConfig } from "../../../constants/categoryConfig";
+import FilterMenu from "../../Molecules/FilterMenu";
+
+const PERIOD_OPTIONS = ["Bulan Ini", "Bulan Lalu", "3 Bulan Terakhir"];
 
 interface BudgetStatusProps {
   categories: CategoryBreakdown[];
 }
 
 const BudgetStatus = ({ categories }: BudgetStatusProps) => {
+  const [period, setPeriod] = useState(PERIOD_OPTIONS[0]);
+
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
+    <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
       {/* Card Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-bold font-heading text-gray-900">
+      <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+        <h3 className="text-base sm:text-lg font-bold font-heading text-gray-900">
           Status Budget
         </h3>
-        <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
-          <span>Bulan Ini</span>
-          <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-        </button>
+        <FilterMenu
+          options={PERIOD_OPTIONS}
+          value={period}
+          onChange={setPeriod}
+          label="Pilih periode status budget"
+          buttonLabel={<span>{period}</span>}
+        />
       </div>
 
       {/* List of Category Budgets */}
@@ -36,22 +44,22 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
 
           return (
             <div key={cat.category_name} className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 {/* Left: Icon + Category Name + Limit */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-9 h-9 rounded-xl ${config.bg} ${config.text} flex items-center justify-center shrink-0`}
                   >
-                    <IconComponent className="w-4 h-4" />
+                    <IconComponent className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-                    <span className="font-semibold text-gray-900">
+                  <div className="flex items-center gap-1.5 text-xs sm:text-sm min-w-0">
+                    <span className="font-semibold text-gray-900 truncate">
                       {cat.category_name}
                     </span>
                     {cat.budget_limit > 0 && (
                       <span
                         className={
-                          isOver ? "text-rose-400 font-medium" : "text-gray-400"
+                          isOver ? "text-rose-400 font-medium whitespace-nowrap" : "text-gray-400 whitespace-nowrap"
                         }
                       >
                         / {formatRupiah(cat.budget_limit)}
@@ -78,7 +86,14 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
               </div>
 
               {/* Progress Bar */}
-              <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+              <div
+                className="w-full bg-gray-100 h-2 rounded-full overflow-hidden"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(100, progressPercent)}
+                aria-label={`Budget ${cat.category_name}: ${progressPercent}% terpakai`}
+              >
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
                     isOver ? "bg-danger" : "bg-secondary"

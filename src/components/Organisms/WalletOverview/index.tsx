@@ -1,4 +1,4 @@
-import { Plus, MoreHorizontal, Wallet, Smartphone, CreditCard, Banknote } from "lucide-react";
+import { Plus, Wallet, Smartphone, CreditCard, Banknote } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { WalletItem } from "../../../data/dummyDashboard";
@@ -29,15 +29,15 @@ const WalletOverview = ({ wallets }: WalletOverviewProps) => {
     };
 
     return (
-        <div className="space-y-4 bg-white px-6 py-4 rounded-xl">
+        <div className="space-y-4 bg-white px-4 py-4 sm:px-6 rounded-xl">
             {/* Header Row */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-lg font-bold font-heading text-gray-900">Wallet Overview</h3>
                 <button
                     onClick={() => navigate("/wallets")}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/80 transition-colors cursor-pointer"
+                    className="flex min-h-11 items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/80 transition-colors cursor-pointer"
                 >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-4 h-4" aria-hidden="true" />
                     <span>Tambah Wallet</span>
                 </button>
             </div>
@@ -51,16 +51,23 @@ const WalletOverview = ({ wallets }: WalletOverviewProps) => {
                     return (
                         <div
                             key={wallet.id}
-                            className="bg-white cursor-pointer rounded-xl p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between min-h-32.5 transition-shadow"
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Lihat wallet ${wallet.name}`}
+                            onClick={() => navigate("/wallets")}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    navigate("/wallets");
+                                }
+                            }}
+                            className="bg-white cursor-pointer rounded-xl p-5 shadow-sm border border-slate-100/80 flex flex-col justify-between min-h-32.5 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary"
                         >
-                            {/* Top Row: Icon + More menu */}
+                            {/* Top Row: Icon */}
                             <div className="flex items-start justify-between">
                                 <div className={`w-10 h-10 rounded-xl ${config.bg} text-white flex items-center justify-center shrink-0 shadow-sm`}>
-                                    <IconComponent className="w-5 h-5" />
+                                    <IconComponent className="w-5 h-5" aria-hidden="true" />
                                 </div>
-                                <button aria-label="More options" className="text-gray-400 hover:text-gray-600 transition-colors p-1">
-                                    <MoreHorizontal className="w-4 h-4" />
-                                </button>
                             </div>
 
                             {/* Bottom Info */}
