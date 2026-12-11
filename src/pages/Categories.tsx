@@ -24,6 +24,7 @@ const Categories = () => {
         isLoading,
         error,
         execute: refetchCategories,
+        setData: setCategories,
     } = useApi<Category[]>(() =>
         queryCache.get("categories:list", () => categoriesApi.list()),
     );
@@ -42,12 +43,15 @@ const Categories = () => {
 
     const handleCreate = useCallback(
         async (form: CategoryFormData) => {
-            await categoriesApi.create(form);
+            const created = await categoriesApi.create(form);
+            // Tampilkan langsung: refetch masih jalan, daftar tidak boleh
+            // terlihat gagal dengan state lama.
+            setCategories((prev) => [...(prev ?? []), created]);
             queryCache.invalidate("categories");
             refetchCategories();
             setIsAddOpen(false);
         },
-        [refetchCategories],
+        [refetchCategories, setCategories],
     );
 
     const handleDelete = useCallback(
