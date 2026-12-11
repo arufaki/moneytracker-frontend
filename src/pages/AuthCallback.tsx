@@ -2,9 +2,10 @@
  * Tujuan redirect login Google.
  *
  * Backend (`controllers/auth_controller.go`, `GoogleCallback`)
- * mengarahkan ke sini: `/auth/callback?access_token=...&refresh_token=...`.
- * Halaman ini menyimpan kedua token lalu mengganti URL (replace)
- * supaya token tidak tertinggal di history browser, dan
+ * mengarahkan ke sini: `/auth/callback?access_token=...` (hanya
+ * access token; refresh token diset backend sebagai cookie HttpOnly).
+ * Halaman ini menyimpan access token di memori lalu mengganti URL
+ * (replace) supaya token tidak tertinggal di history browser, dan
  * menyinkronkan state `AuthContext` sebelum masuk Dashboard.
  */
 import { useEffect, useRef } from "react";
@@ -23,16 +24,15 @@ export default function AuthCallback() {
     // Token dibaca saat render; halaman error diturunkan dari kondisi
     // ini, bukan dari setState di dalam effect.
     const accessToken = searchParams.get("access_token");
-    const refreshToken = searchParams.get("refresh_token");
-    const hasTokens = Boolean(accessToken && refreshToken);
+    const hasTokens = Boolean(accessToken);
 
     useEffect(() => {
         if (processedRef.current || !hasTokens) return;
         processedRef.current = true;
-        setTokens({ access_token: accessToken as string, refresh_token: refreshToken as string });
+        setTokens({ access_token: accessToken as string });
         syncSession();
         navigate("/", { replace: true });
-    }, [accessToken, refreshToken, hasTokens, navigate, syncSession]);
+    }, [accessToken, hasTokens, navigate, syncSession]);
 
     return (
         <div className="min-h-screen flex flex-col lg:flex-row">

@@ -3,11 +3,14 @@
  *
  * Semua request (kecuali yang `skipAuth`) otomatis membawa header
  * `Authorization: Bearer <access_token>`. Aturan:
+ * - `credentials: 'include'` di semua request: cookie HttpOnly
+ *   refresh token dikirim browser otomatis ke `/auth/*`.
  * - Timeout default 15 detik (AbortController); signal pemanggil
  *   digabung, abort pemanggil diteruskan apa adanya, timeout client
  *   dibungkus jadi `ApiError` berkode `TIMEOUT`.
  * - 401 → refresh token sekali lalu retry request yang sama sekali.
  *   Refresh yang bersamaan digabung ke satu promise (dedup).
+ *   Refresh memakai cookie (tanpa body) + header `X-Requested-With`.
  * - 429 → `ApiError` berkode `RATE_LIMITED`.
  * - Gagal jaringan → `ApiError` berkode `NETWORK_ERROR` dengan pesan
  *   ramah (tanpa detail internal).
@@ -16,12 +19,7 @@
  *   dipakai apa adanya kalau ada.
  */
 import type { AuthTokens } from "./types";
-import {
-    getAccessToken,
-    getRefreshToken,
-    setTokens,
-    clearTokens,
-} from "./tokenStore";
+import { getAccessToken, setTokens, clearTokens } from "./tokenStore";
 
 export class ApiError extends Error {
     readonly status?: number;
@@ -47,6 +45,8 @@ export interface RequestOptions {
     timeoutMs?: number;
     /** Jangan kirim header Authorization (endpoint publik/auth). */
     skipAuth?: boolean;
+    /** Header tambahan (mis. `X-Requested-With` untuk refresh/logout). */
+    headers?: Record<string, string>;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -98,19 +98,14 @@ let refreshPromise: Promise<AuthTokens> | null = null;
 async function refreshAccessToken(): Promise<AuthTokens> {
     if (refreshPromise) return refreshPromise;
 
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) {
-        throw new ApiError("Sesi sudah berakhir. Silakan login kembali.", {
-            status: 401,
-            code: "UNAUTHORIZED",
-        });
-    }
-
     refreshPromise = (async (): Promise<AuthTokens> => {
         const response = await fetch(`${getApiBaseUrl()}/auth/refresh`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refresh_token: refreshToken }),
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest",
+            },
             signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
         });
         const data = await parseBody(response);
@@ -152,6 +147,7 @@ async function requestWithRetry<T>(
     try {
         const headers: Record<string, string> = {
             "Content-Type": "application/json",
+            ...options.headers,
         };
         if (!options.skipAuth) {
             const accessToken = getAccessToken();
@@ -162,6 +158,7 @@ async function requestWithRetry<T>(
 
         const response = await fetch(`${baseUrl}${path}`, {
             method: options.method ?? "GET",
+            credentials: "include",
             headers,
             body: options.body === undefined ? undefined : JSON.stringify(options.body),
             signal: controller.signal,

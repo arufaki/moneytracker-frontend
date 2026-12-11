@@ -1,88 +1,46 @@
 /**
- * Penyimpanan token auth.
+ * Penyimpanan token auth: Silent Refresh Pattern.
  *
- * Trade-off yang disadari: backend mengirim token sebagai JSON (tidak ada
- * opsi cookie httpOnly), jadi satu-satunya cara mempertahankan sesi antar
- * reload di SPA ini adalah localStorage. Untuk membatasi risiko:
- * - Access token berumur pendek (15 menit, dari `JWT_EXPIRY_MINUTES`)
- *   dan dirotasi tiap refresh; token TIDAK PERNAH di-log.
- * - Access token juga di-cache in-memory supaya tidak dibaca dari
- *   localStorage di setiap request.
- * - `clearTokens()` dipanggil saat logout dan saat refresh gagal (401).
+ * - Access token HANYA di memori (variabel modul). Hilang saat tab
+ *   ditutup/reload, dipulihkan lewat silent refresh (cookie HttpOnly).
+ * - Refresh token TIDAK PERNAH ada di JS: hidup di cookie HttpOnly
+ *   yang diset backend (`Path=/auth/`), dikirim browser otomatis
+ *   bersama `credentials: 'include'`.
+ * - Key localStorage lama (`moneytracker.access_token`,
+ *   `moneytracker.refresh_token`) dihapus sekali saat modul dimuat,
+ *   supaya token lama tidak tertinggal di perangkat user.
  *
- * Semua akses localStorage dibungkus try/catch dan dicek
- * ketersediaannya, supaya modul ini tetap jalan di Node (smoke test)
- * dan di browser dengan storage yang diblokir.
+ * `decodeAccessToken` HANYA untuk identitas tampilan (mis. `user.id`
+ * di AuthContext). Keputusan otentikasi/otorisasi tetap di server,
+ * token yang tidak valid akan ditolak backend dengan 401.
  */
 import type { AuthTokens } from "./types";
 
-const ACCESS_TOKEN_KEY = "moneytracker.access_token";
-const REFRESH_TOKEN_KEY = "moneytracker.refresh_token";
+const LEGACY_ACCESS_TOKEN_KEY = "moneytracker.access_token";
+const LEGACY_REFRESH_TOKEN_KEY = "moneytracker.refresh_token";
 
 let accessTokenCache: string | null = null;
-let refreshTokenCache: string | null = null;
-let cacheLoaded = false;
 
-function isStorageAvailable(): boolean {
+// Hapus token lama dari localStorage (migrasi dari pola lama).
+if (typeof localStorage !== "undefined") {
     try {
-        return typeof localStorage !== "undefined" && localStorage !== null;
+        localStorage.removeItem(LEGACY_ACCESS_TOKEN_KEY);
+        localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY);
     } catch {
-        return false;
+        // Storage diblokir: tidak ada yang perlu dibersihkan.
     }
-}
-
-function readStored(key: string): string | null {
-    if (!isStorageAvailable()) return null;
-    try {
-        return localStorage.getItem(key);
-    } catch {
-        return null;
-    }
-}
-
-function writeStored(key: string, value: string | null): void {
-    if (!isStorageAvailable()) return;
-    try {
-        if (value === null) {
-            localStorage.removeItem(key);
-        } else {
-            localStorage.setItem(key, value);
-        }
-    } catch {
-        // Storage penuh/diblokir: sesi tetap jalan in-memory.
-    }
-}
-
-function loadCacheOnce(): void {
-    if (cacheLoaded) return;
-    accessTokenCache = readStored(ACCESS_TOKEN_KEY);
-    refreshTokenCache = readStored(REFRESH_TOKEN_KEY);
-    cacheLoaded = true;
 }
 
 export function getAccessToken(): string | null {
-    loadCacheOnce();
     return accessTokenCache;
 }
 
-export function getRefreshToken(): string | null {
-    loadCacheOnce();
-    return refreshTokenCache;
-}
-
 export function setTokens(tokens: AuthTokens): void {
-    loadCacheOnce();
     accessTokenCache = tokens.access_token;
-    refreshTokenCache = tokens.refresh_token;
-    writeStored(ACCESS_TOKEN_KEY, tokens.access_token);
-    writeStored(REFRESH_TOKEN_KEY, tokens.refresh_token);
 }
 
 export function clearTokens(): void {
     accessTokenCache = null;
-    refreshTokenCache = null;
-    writeStored(ACCESS_TOKEN_KEY, null);
-    writeStored(REFRESH_TOKEN_KEY, null);
 }
 
 export interface DecodedAccessToken {

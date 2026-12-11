@@ -44,7 +44,7 @@ export const authApi = {
         );
     },
 
-    /** 200 `{ "access_token", "refresh_token" }`. */
+    /** 200 `{ "access_token" }` saja; refresh token diset backend sebagai cookie HttpOnly. */
     async login(input: LoginInput): Promise<AuthTokens> {
         return request<AuthTokens>("/auth/login", {
             method: "POST",
@@ -53,27 +53,28 @@ export const authApi = {
         });
     },
 
-    /** 200 `{ "access_token", "refresh_token" }` (keduanya dirotasi). */
-    async refresh(refreshToken: string): Promise<AuthTokens> {
+    /** 200 `{ "access_token" }` (di-rotasi). Cookie dikirim otomatis; tanpa body. */
+    async refresh(): Promise<AuthTokens> {
         return request<AuthTokens>("/auth/refresh", {
             method: "POST",
-            body: { refresh_token: refreshToken },
             skipAuth: true,
+            headers: { "X-Requested-With": "XMLHttpRequest" },
         });
     },
 
-    /** Route terproteksi (butuh access token) + body `{ "refresh_token" }`. */
-    async logout(refreshToken: string): Promise<MessageResponse> {
+    /** Route terproteksi (butuh access token); refresh token dibaca backend dari cookie. */
+    async logout(): Promise<MessageResponse> {
         return request<MessageResponse>("/auth/logout", {
             method: "POST",
-            body: { refresh_token: refreshToken },
+            headers: { "X-Requested-With": "XMLHttpRequest" },
         });
     },
 
     /**
      * URL redirect login Google. Backend merespons 307 ke Google, lalu
      * callback-nya mengarahkan kembali ke
-     * `{FRONTEND_URL}/auth/callback?access_token=...&refresh_token=...`.
+     * `{FRONTEND_URL}/auth/callback?access_token=...` (hanya access
+     * token; refresh token diset backend sebagai cookie HttpOnly).
      * Dipakai dengan `window.location.href = authApi.googleAuthUrl()`,
      * bukan `fetch` (redirect tidak bisa diikuti fetch biasa).
      */
