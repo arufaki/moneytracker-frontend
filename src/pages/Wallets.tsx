@@ -1,63 +1,110 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { TriangleAlert } from "lucide-react";
 import WalletsHeader from "../components/Organisms/WalletsHeader";
 import WalletsSummary from "../components/Organisms/WalletsSummary";
 import WalletsList from "../components/Organisms/WalletsList";
 import WalletFormDialog from "../components/Organisms/WalletFormDialog";
 import type { WalletFormData } from "../components/Organisms/WalletFormDialog";
-import { useCrudList } from "../hooks/useCrudList";
-import { dummyWallets } from "../data/dummyDashboard";
-import type { WalletItem } from "../data/dummyDashboard";
+import WalletDetailDialog from "../components/Organisms/WalletDetailDialog";
+import EmptyState from "../components/Molecules/EmptyState";
+import { useApi } from "../hooks/useApi";
+import { walletsApi } from "../lib/api/services";
+import { queryCache } from "../lib/api/queryCache";
+import type { Wallet } from "../lib/api/types";
 
+/**
+ * Daftar wallet dari API (`GET /api/wallets`), bukan lagi dummy lokal.
+ *
+ * Backend tidak punya endpoint ubah/hapus wallet, jadi aksi Edit/Hapus
+ * lokal dari Fase 1 dihapus: tidak ada lagi tombol yang seolah-olah
+ * menyimpan perubahan tapi hilang saat refresh.
+ */
 const Wallets = () => {
-    // State lokal (UI only). Belum tersimpan ke backend; Fase 2 akan
-    // mengganti ini dengan pemanggilan API wallets.
     const {
-        items: wallets,
-        dialog,
-        openAdd,
-        openEdit,
-        closeDialog,
-        handleSubmit,
-        handleDelete,
-    } = useCrudList<WalletItem, WalletFormData>(dummyWallets.data, {
-        createItem: (data, nextId, now) => ({
-            id: nextId,
-            name: data.name,
-            balance: data.balance,
-            created_at: now,
-            updated_at: now,
-        }),
-        updateItem: (wallet, data) => ({
-            ...wallet,
-            name: data.name,
-            balance: data.balance,
-            updated_at: new Date().toISOString(),
-        }),
-    });
+        data: wallets,
+        isLoading,
+        error,
+        execute: refetchWallets,
+    } = useApi<Wallet[]>(() =>
+        queryCache.get("wallets:list", () => walletsApi.list()),
+    );
+    const [isAddOpen, setIsAddOpen] = useState(false);
+    const [selectedWalletId, setSelectedWalletId] = useState<number | null>(
+        null,
+    );
 
+    const walletList = wallets ?? [];
     const totalBalance = useMemo(
-        () => wallets.reduce((acc, curr) => acc + curr.balance, 0),
-        [wallets]
+        () =>
+            (wallets ?? []).reduce((acc, curr) => acc + curr.balance, 0),
+        [wallets],
+    );
+
+    const handleCreate = useCallback(
+        async (form: WalletFormData) => {
+            await walletsApi.create(form);
+            queryCache.invalidate("wallets");
+            refetchWallets();
+            setIsAddOpen(false);
+        },
+        [refetchWallets],
     );
 
     return (
         <div className="space-y-4 sm:space-y-6">
-            <WalletsHeader onAddWallet={openAdd} />
-            <WalletsSummary totalBalance={totalBalance} walletCount={wallets.length} />
-            <WalletsList
-                wallets={wallets}
-                onAddWallet={openAdd}
-                onEdit={openEdit}
-                onDelete={handleDelete}
-            />
+            <WalletsHeader onAddWallet={() => setIsAddOpen(true)} />
+
+            {isLoading && wallets === null ? (
+                <div
+                    role="status"
+                    aria-label="Memuat wallet"
+                    className="space-y-4"
+                >
+                    <div className="h-24 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white" />
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div className="h-24 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white" />
+                        <div className="h-24 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white" />
+                    </div>
+                </div>
+            ) : error !== null && wallets === null ? (
+                <EmptyState
+                    icon={<TriangleAlert className="h-6 w-6" aria-hidden="true" />}
+                    tone="muted"
+                    title="Gagal memuat wallet"
+                    subtitle={error}
+                    action={{
+                        label: "Coba Lagi",
+                        onClick: refetchWallets,
+                        variant: "secondary",
+                    }}
+                />
+            ) : (
+                <>
+                    <WalletsSummary
+                        totalBalance={totalBalance}
+                        walletCount={walletList.length}
+                    />
+                    <WalletsList
+                        wallets={walletList}
+                        onAddWallet={() => setIsAddOpen(true)}
+                        onSelect={(wallet) => setSelectedWalletId(wallet.id)}
+                    />
+                </>
+            )}
+
             <WalletFormDialog
-                key={dialog ? `${dialog.mode}-${dialog.item?.id ?? "new"}` : "closed"}
-                open={dialog !== null}
-                mode={dialog?.mode ?? "add"}
-                initial={dialog?.item}
-                onClose={closeDialog}
-                onSubmit={handleSubmit}
+                key={isAddOpen ? "add-open" : "add-closed"}
+                open={isAddOpen}
+                onClose={() => setIsAddOpen(false)}
+                onSubmit={handleCreate}
             />
+            {selectedWalletId !== null && (
+                <WalletDetailDialog
+                    key={selectedWalletId}
+                    walletId={selectedWalletId}
+                    onClose={() => setSelectedWalletId(null)}
+                />
+            )}
         </div>
     );
 };
