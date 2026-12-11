@@ -1,6 +1,5 @@
 import { useState } from "react";
 import FormDialog from "../FormDialog";
-import type { WalletItem } from "../../../data/dummyDashboard";
 
 export interface WalletFormData {
     name: string;
@@ -9,28 +8,31 @@ export interface WalletFormData {
 
 interface WalletFormDialogProps {
     open: boolean;
-    mode: "add" | "edit";
-    initial?: WalletItem | null;
     onClose: () => void;
-    onSubmit: (data: WalletFormData) => void;
+    /**
+     * Membuat wallet lewat API. Harus throw kalau gagal supaya dialog
+     * menampilkan error dan tetap terbuka; kalau resolve, halaman
+     * menutup dialog setelah me-refresh daftar.
+     */
+    onSubmit: (data: WalletFormData) => Promise<void>;
 }
 
 type FieldErrors = Partial<Record<"name" | "balance", string>>;
 
-const WalletFormDialog = ({ open, mode, initial, onClose, onSubmit }: WalletFormDialogProps) => {
-    const [name, setName] = useState(initial?.name ?? "");
-    const [balanceText, setBalanceText] = useState(initial ? String(initial.balance) : "");
+/**
+ * Dialog tambah wallet (hanya tambah, backend tidak punya endpoint
+ * ubah wallet, jadi mode edit dihapus bersama aksi Edit di kartu).
+ */
+const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) => {
+    const [name, setName] = useState("");
+    const [balanceText, setBalanceText] = useState("");
     const [errors, setErrors] = useState<FieldErrors>({});
-
-    const title = mode === "edit" ? "Edit Wallet" : "Tambah Wallet";
-    const subtitle =
-        mode === "edit"
-            ? "Ubah nama dan saldo wallet ini."
-            : "Wallet baru hanya tersimpan di perangkat ini sampai terhubung ke backend.";
-    const submitLabel = mode === "edit" ? "Simpan Perubahan" : "Tambah Wallet";
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
+        if (isSubmitting) return;
         const next: FieldErrors = {};
         const balance = Number(balanceText);
 
@@ -45,19 +47,37 @@ const WalletFormDialog = ({ open, mode, initial, onClose, onSubmit }: WalletForm
 
         setErrors(next);
         if (Object.keys(next).length > 0) return;
-        onSubmit({ name: name.trim(), balance });
+
+        setIsSubmitting(true);
+        setSubmitError(null);
+        void onSubmit({ name: name.trim(), balance })
+            .catch((err: unknown) => {
+                // Pesan ApiError dari client.ts sudah ramah pengguna.
+                setSubmitError(
+                    err instanceof Error
+                        ? err.message
+                        : "Gagal menambah wallet. Coba lagi.",
+                );
+            })
+            .finally(() => setIsSubmitting(false));
     };
 
     return (
         <FormDialog
             open={open}
             titleId="wallet-dialog-title"
-            title={title}
-            subtitle={subtitle}
-            submitLabel={submitLabel}
+            title="Tambah Wallet"
+            subtitle="Wallet baru langsung tersimpan di akunmu."
+            submitLabel={isSubmitting ? "Menyimpan..." : "Tambah Wallet"}
             onClose={onClose}
             onSubmit={handleSubmit}
         >
+            {submitError !== null && (
+                <p role="alert" className="text-xs text-rose-600">
+                    {submitError}
+                </p>
+            )}
+
             <div className="space-y-1.5">
                 <label htmlFor="wallet-name" className="block text-xs sm:text-sm font-medium text-slate-700">
                     Nama Wallet
