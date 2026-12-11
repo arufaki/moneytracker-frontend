@@ -1,11 +1,11 @@
 import { Plus, Wallet, Smartphone, CreditCard, Banknote } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import type { WalletItem } from "../../../data/dummyDashboard";
+import type { Wallet as ApiWallet } from "../../../lib/api/types";
 import { formatRupiah } from "../../../utils/format";
 
 interface WalletOverviewProps {
-    wallets: WalletItem[];
+    wallets: ApiWallet[];
 }
 
 interface WalletConfig {
