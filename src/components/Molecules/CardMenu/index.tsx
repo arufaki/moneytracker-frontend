@@ -7,7 +7,8 @@ interface CardMenuProps {
     /** Teks konfirmasi hapus, mis. "Hapus wallet GoPay?". */
     deleteConfirmText: string;
     menu: CardMenuState;
-    onEdit: () => void;
+    /** Opsional: kalau tidak diisi, tombol Edit tidak tampil. */
+    onEdit?: () => void;
     onDelete: () => void;
 }
 
@@ -65,18 +66,20 @@ const CardMenu = ({ menuLabel, deleteConfirmText, menu, onEdit, onDelete }: Card
                             </>
                         ) : (
                             <>
-                                <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                        menu.closeMenu();
-                                        onEdit();
-                                    }}
-                                    className="w-full flex min-h-11 items-center gap-2 px-3.5 py-2.5 text-xs font-medium text-gray-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
-                                >
-                                    <Pencil className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />
-                                    <span>Edit</span>
-                                </button>
+                                {onEdit !== undefined && (
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => {
+                                            menu.closeMenu();
+                                            onEdit();
+                                        }}
+                                        className="w-full flex min-h-11 items-center gap-2 px-3.5 py-2.5 text-xs font-medium text-gray-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                    >
+                                        <Pencil className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />
+                                        <span>Edit</span>
+                                    </button>
+                                )}
                                 <button
                                     type="button"
                                     role="menuitem"

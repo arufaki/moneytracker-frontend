@@ -1,73 +1,143 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { TriangleAlert, X } from "lucide-react";
 import CategoriesHeader from "../components/Organisms/CategoriesHeader";
 import CategoriesSummary from "../components/Organisms/CategoriesSummary";
 import CategoriesList from "../components/Organisms/CategoriesList";
 import CategoryFormDialog from "../components/Organisms/CategoryFormDialog";
 import type { CategoryFormData } from "../components/Organisms/CategoryFormDialog";
-import { useCrudList } from "../hooks/useCrudList";
-import { dummyCategories } from "../data/dummyCategories";
-import type { CategoryItem } from "../data/dummyCategories";
+import EmptyState from "../components/Molecules/EmptyState";
+import { useApi } from "../hooks/useApi";
+import { categoriesApi } from "../lib/api/services";
+import { queryCache } from "../lib/api/queryCache";
+import type { Category } from "../lib/api/types";
 
+/**
+ * Daftar kategori dari API (`GET /api/categories`), bukan lagi dummy lokal.
+ *
+ * Backend tidak punya endpoint ubah kategori, jadi aksi Edit lokal dari
+ * Fase 1 dihapus. Hapus kategori global (bawaan) ditolak backend;
+ * penolakan itu dijelaskan di banner bawah, bukan error generik.
+ */
 const Categories = () => {
-    // State lokal (UI only). Belum tersimpan ke backend; Fase 2 akan
-    // mengganti ini dengan pemanggilan API categories.
     const {
-        items: categories,
-        dialog,
-        openAdd,
-        openEdit,
-        closeDialog,
-        handleSubmit,
-        handleDelete,
-    } = useCrudList<CategoryItem, CategoryFormData>(dummyCategories.data, {
-        createItem: (data, nextId, now) => ({
-            id: nextId,
-            name: data.name,
-            type: data.type,
-            budget_limit: 0,
-            description: data.description || undefined,
-            created_at: now,
-            updated_at: now,
-        }),
-        updateItem: (category, data) => ({
-            ...category,
-            name: data.name,
-            type: data.type,
-            description: data.description || undefined,
-            updated_at: new Date().toISOString(),
-        }),
-    });
+        data: categories,
+        isLoading,
+        error,
+        execute: refetchCategories,
+    } = useApi<Category[]>(() =>
+        queryCache.get("categories:list", () => categoriesApi.list()),
+    );
+    const [isAddOpen, setIsAddOpen] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
+    const categoryList = categories ?? [];
     const expenseCount = useMemo(
-        () => categories.filter((c) => c.type === "expense").length,
-        [categories]
+        () => (categories ?? []).filter((c) => c.type === "expense").length,
+        [categories],
+    );
+    const incomeCount = useMemo(
+        () => (categories ?? []).filter((c) => c.type === "income").length,
+        [categories],
     );
 
-    const incomeCount = useMemo(
-        () => categories.filter((c) => c.type === "income").length,
-        [categories]
+    const handleCreate = useCallback(
+        async (form: CategoryFormData) => {
+            await categoriesApi.create(form);
+            queryCache.invalidate("categories");
+            refetchCategories();
+            setIsAddOpen(false);
+        },
+        [refetchCategories],
+    );
+
+    const handleDelete = useCallback(
+        async (category: Category) => {
+            setDeleteError(null);
+            try {
+                await categoriesApi.remove(category.id);
+            } catch (err: unknown) {
+                // Pesan backend "cannot delete global default category"
+                // diterjemahkan supaya jelas: kategori bawaan tidak bisa dihapus.
+                const message = err instanceof Error ? err.message : "";
+                setDeleteError(
+                    message.includes("cannot delete global")
+                        ? "Kategori bawaan tidak bisa dihapus."
+                        : message || "Gagal menghapus kategori. Coba lagi.",
+                );
+                return;
+            }
+            queryCache.invalidate("categories");
+            refetchCategories();
+        },
+        [refetchCategories],
     );
 
     return (
         <div className="space-y-4 sm:space-y-6">
-            <CategoriesHeader onAddCategory={openAdd} />
-            <CategoriesSummary
-                expenseCount={expenseCount}
-                incomeCount={incomeCount}
-            />
-            <CategoriesList
-                categories={categories}
-                onAddCategory={openAdd}
-                onEdit={openEdit}
-                onDelete={handleDelete}
-            />
+            <CategoriesHeader onAddCategory={() => setIsAddOpen(true)} />
+
+            {isLoading && categories === null ? (
+                <div
+                    role="status"
+                    aria-label="Memuat kategori"
+                    className="space-y-4"
+                >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="h-24 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white" />
+                        <div className="h-24 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white" />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="h-24 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white" />
+                        <div className="h-24 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white" />
+                    </div>
+                </div>
+            ) : error !== null && categories === null ? (
+                <EmptyState
+                    icon={<TriangleAlert className="h-6 w-6" aria-hidden="true" />}
+                    tone="muted"
+                    title="Gagal memuat kategori"
+                    subtitle={error}
+                    action={{
+                        label: "Coba Lagi",
+                        onClick: refetchCategories,
+                        variant: "secondary",
+                    }}
+                />
+            ) : (
+                <>
+                    <CategoriesSummary
+                        expenseCount={expenseCount}
+                        incomeCount={incomeCount}
+                    />
+                    {deleteError !== null && (
+                        <div
+                            role="alert"
+                            className="flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+                        >
+                            <span>{deleteError}</span>
+                            <button
+                                type="button"
+                                onClick={() => setDeleteError(null)}
+                                aria-label="Tutup pesan"
+                                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-rose-500 hover:bg-rose-100"
+                            >
+                                <X className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                        </div>
+                    )}
+                    <CategoriesList
+                        categories={categoryList}
+                        onAddCategory={() => setIsAddOpen(true)}
+                        onDelete={handleDelete}
+                    />
+                </>
+            )}
+
             <CategoryFormDialog
-                key={dialog ? `${dialog.mode}-${dialog.item?.id ?? "new"}` : "closed"}
-                open={dialog !== null}
-                mode={dialog?.mode ?? "add"}
-                initial={dialog?.item}
-                onClose={closeDialog}
-                onSubmit={handleSubmit}
+                key={isAddOpen ? "add-open" : "add-closed"}
+                open={isAddOpen}
+                onClose={() => setIsAddOpen(false)}
+                onSubmit={handleCreate}
             />
         </div>
     );
