@@ -114,7 +114,8 @@ export interface MonthlySummary {
 
 export interface AuthTokens {
     access_token: string;
-    refresh_token: string;
+    /** Tidak lagi dikirim backend (refresh token hidup di cookie HttpOnly). */
+    refresh_token?: string;
 }
 
 export interface MessageResponse {
@@ -130,10 +131,6 @@ export interface RegisterInput {
 export interface LoginInput {
     email: string;
     password: string;
-}
-
-export interface RefreshInput {
-    refresh_token: string;
 }
 
 export interface CreateWalletInput {

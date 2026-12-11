@@ -1,26 +1,23 @@
 /**
- * Provider state auth.
+ * Provider state auth: Silent Refresh Pattern.
  *
- * State awal dibaca LANGSUNG dari token store saat inisialisasi
- * (lazy `useState`), bukan di dalam effect, supaya tidak ada
- * `setState` sinkron di effect (aturan `react-hooks/set-state-in-effect`).
- * Pemulihan sesi di sini sinkron, jadi `isLoading` selalu `false`.
+ * Saat boot, provider mencoba silent refresh dari cookie HttpOnly
+ * (backend) dengan `isLoading: true`, tidak ada flash login saat
+ * reload kalau sesi masih berlaku. Gagal refresh = belum login,
+ * bukan error: halaman login yang tampil.
  *
- * Provider ini dipasang di router (App.tsx) dan guard aktif lewat
- * ProtectedRoute sejak Part 2.
+ * Access token hanya di memori (tokenStore); refresh token tidak
+ * pernah ada di JS. `ProtectedRoute` sudah menampilkan spinner
+ * selama `isLoading`, jadi tidak ada request API yang jalan
+ * sebelum pemulihan sesi selesai.
  */
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { AuthContext, userFromToken } from "./auth-context";
 import type { AuthContextValue, AuthUser } from "./auth-context";
 import { authApi } from "../lib/api/services";
 import { queryCache } from "../lib/api/queryCache";
-import {
-    clearTokens,
-    getAccessToken,
-    getRefreshToken,
-    setTokens,
-} from "../lib/api/tokenStore";
+import { clearTokens, getAccessToken, setTokens } from "../lib/api/tokenStore";
 import type { AuthTokens } from "../lib/api/types";
 
 interface AuthState {
@@ -34,7 +31,35 @@ function readStoredAuth(): AuthState {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [authState, setAuthState] = useState<AuthState>(readStoredAuth);
+    const [authState, setAuthState] = useState<AuthState>({
+        user: null,
+        accessToken: null,
+    });
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            try {
+                const tokens: AuthTokens = await authApi.refresh();
+                if (cancelled) return;
+                setTokens(tokens);
+                setAuthState({
+                    user: userFromToken(tokens.access_token),
+                    accessToken: tokens.access_token,
+                });
+            } catch {
+                if (cancelled) return;
+                clearTokens();
+                setAuthState({ user: null, accessToken: null });
+            } finally {
+                if (!cancelled) setIsLoading(false);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     const login = useCallback(async (email: string, password: string) => {
         const tokens: AuthTokens = await authApi.login({ email, password });
@@ -46,11 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const refresh = useCallback(async () => {
-        const refreshToken = getRefreshToken();
-        if (!refreshToken) {
-            throw new Error("Sesi sudah berakhir. Silakan login kembali.");
-        }
-        const tokens: AuthTokens = await authApi.refresh(refreshToken);
+        const tokens: AuthTokens = await authApi.refresh();
         setTokens(tokens);
         setAuthState({
             user: userFromToken(tokens.access_token),
@@ -59,12 +80,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const logout = useCallback(async () => {
-        const refreshToken = getRefreshToken();
         try {
-            if (refreshToken) await authApi.logout(refreshToken);
+            await authApi.logout();
         } catch {
             // Logout lokal tetap jalan walau server gagal
-            // (mis. refresh token sudah kedaluwarsa).
+            // (mis. sesi sudah kedaluwarsa).
         }
         clearTokens();
         queryCache.clear();
@@ -80,14 +100,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             user: authState.user,
             accessToken: authState.accessToken,
             isAuthenticated: authState.accessToken !== null,
-            // Pemulihan sesi sinkron (lazy useState di atas).
-            isLoading: false,
+            isLoading,
             login,
             logout,
             refresh,
             syncSession,
         }),
-        [authState, login, logout, refresh, syncSession],
+        [authState, isLoading, login, logout, refresh, syncSession],
     );
 
     return <AuthContext value={value}>{children}</AuthContext>;
