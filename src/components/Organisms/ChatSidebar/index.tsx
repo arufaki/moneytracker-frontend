@@ -3,6 +3,7 @@ import { Sparkles, Send, TriangleAlert, X } from "lucide-react";
 import ChatMessage from "../../Molecules/ChatMessage";
 import { useChat } from "../../../hooks/useChat";
 import { useEscapeKey } from "../../../hooks/useEscapeKey";
+import type { ChatMessageItem } from "../../../types/chat";
 
 interface ChatSidebarProps {
     isOpen: boolean;
@@ -16,10 +17,25 @@ const EXAMPLE_PROMPTS = [
     "Pengeluaran makan bulan ini berapa?",
 ];
 
+/** Sapaan pembuka AI saat chat pertama kali dibuka, hanya tampilan state kosong, bukan pesan sungguhan. */
+const GREETING_TEXT =
+    "Halo, saya Money Tracker AI, asisten pencatat keuanganmu. Ceritakan transaksimu dengan bahasa sehari-hari, atau kirim /help untuk melihat panduan lengkapnya.";
+
 const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
     const { messages, isTyping, sendMessage, error, rateLimitCountdown, retryLastMessage, clearError } = useChat();
     const [inputValue, setInputValue] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    const [greetingTimestamp] = useState(() => {
+        const now = new Date();
+        return `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+    });
+    const greetingMessage: ChatMessageItem = {
+        id: "greeting",
+        role: "ai",
+        content: GREETING_TEXT,
+        timestamp: greetingTimestamp,
+    };
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -82,25 +98,24 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
             {/* Chat Body (Messages List) */}
             <div className="flex-1 overflow-y-auto p-4 space-y-2 scrollbar-thin [scrollbar-color:var(--color-slate-300)_transparent]">
                 {messages.length === 0 && !isTyping ? (
-                    <div className="flex min-h-full flex-col items-center justify-center gap-3 px-2 py-8 text-center">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                            <Sparkles size={20} aria-hidden="true" />
-                        </div>
-                        <p className="text-sm font-semibold text-slate-700">Belum ada percakapan</p>
-                        <p className="text-xs leading-relaxed text-slate-400">
-                            Tulis transaksimu dengan bahasa sehari-hari, atau coba salah satu contoh di bawah ini.
-                        </p>
-                        <div className="flex flex-wrap items-center justify-center gap-2">
-                            {EXAMPLE_PROMPTS.map((prompt) => (
-                                <button
-                                    key={prompt}
-                                    type="button"
-                                    onClick={() => setInputValue(prompt)}
-                                    className="cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 transition-colors hover:border-primary/40 hover:text-primary"
-                                >
-                                    {prompt}
-                                </button>
-                            ))}
+                    <div className="space-y-3">
+                        <ChatMessage message={greetingMessage} />
+                        <div className="flex flex-col items-center gap-3 px-2 pt-1 text-center">
+                            <p className="text-xs leading-relaxed text-slate-400">
+                                Atau coba salah satu contoh di bawah ini.
+                            </p>
+                            <div className="flex flex-wrap items-center justify-center gap-2">
+                                {EXAMPLE_PROMPTS.map((prompt) => (
+                                    <button
+                                        key={prompt}
+                                        type="button"
+                                        onClick={() => setInputValue(prompt)}
+                                        className="cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 transition-colors hover:border-primary/40 hover:text-primary"
+                                    >
+                                        {prompt}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 ) : (
