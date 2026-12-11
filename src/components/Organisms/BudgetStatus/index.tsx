@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CategoryBreakdown } from "../../../data/dummyDashboard";
+import type { CategoryBreakdown } from "../../../lib/api/types";
 import { formatRupiah } from "../../../utils/format";
 import { getCategoryConfig } from "../../../constants/categoryConfig";
 import FilterMenu from "../../Molecules/FilterMenu";
