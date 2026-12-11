@@ -16,7 +16,7 @@ const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 
 const PageLoader = () => (
     <div role="status" aria-label="Memuat halaman" className="flex min-h-[50vh] items-center justify-center">
-        <LoaderCircle className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+        <LoaderCircle className="h-8 w-8 motion-safe:animate-spin text-primary" aria-hidden="true" />
     </div>
 );
 

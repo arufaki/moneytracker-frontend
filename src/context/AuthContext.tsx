@@ -6,9 +6,8 @@
  * `setState` sinkron di effect (aturan `react-hooks/set-state-in-effect`).
  * Pemulihan sesi di sini sinkron, jadi `isLoading` selalu `false`.
  *
- * Provider ini BELUM dipasang di router (Part 1), guard baru aktif
- * di Part 2 saat login beneran ada. Aplikasi tetap jalan persis
- * seperti sekarang setelah Part 1 merge.
+ * Provider ini dipasang di router (App.tsx) dan guard aktif lewat
+ * ProtectedRoute sejak Part 2.
  */
 import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";

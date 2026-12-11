@@ -54,7 +54,7 @@ export default function AuthCallback() {
                         </>
                     ) : (
                         <div role="status" aria-label="Memproses login Google" className="flex flex-col items-center gap-3">
-                            <LoaderCircle className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+                            <LoaderCircle className="h-8 w-8 motion-safe:animate-spin text-primary" aria-hidden="true" />
                             <p className="text-sm text-slate-500">Memproses login Google...</p>
                         </div>
                     )}

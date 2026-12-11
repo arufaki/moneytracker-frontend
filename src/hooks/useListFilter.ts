@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
  *
  * `searchText` dan `extraFilter` sebaiknya stabil (mis. dibungkus
  * `useCallback` di pemakai) supaya `useMemo` benar-benar mem-filter
- * ulang hanya saat input berubah — penting saat daftar membesar
+ * ulang hanya saat input berubah, penting saat daftar membesar
  * (data berat dari backend): filter jalan di memori tanpa fetch ulang.
  */
 export function useListFilter<TItem>(

@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 /**
  * Panggil `handler` saat tombol Escape ditekan, hanya ketika `active`.
  *
- * Dipakai dialog, menu kartu, FilterMenu, dan ChatSidebar — sebelumnya
+ * Dipakai dialog, menu kartu, FilterMenu, dan ChatSidebar, sebelumnya
  * masing-masing memasang listener `keydown` sendiri dengan pola yang
  * sama. Handler selalu dibaca lewat ref supaya listener tidak perlu
  * dipasang-ulang setiap render, dan selalu memanggil handler terbaru.
