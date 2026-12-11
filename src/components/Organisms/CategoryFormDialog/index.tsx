@@ -1,57 +1,76 @@
 import { useState } from "react";
 import FormDialog from "../FormDialog";
-import type { CategoryItem } from "../../../data/dummyCategories";
 
 export interface CategoryFormData {
     name: string;
     type: "expense" | "income";
-    description: string;
 }
 
 interface CategoryFormDialogProps {
     open: boolean;
-    mode: "add" | "edit";
-    initial?: CategoryItem | null;
     onClose: () => void;
-    onSubmit: (data: CategoryFormData) => void;
+    /**
+     * Membuat kategori lewat API. Harus throw kalau gagal supaya dialog
+     * menampilkan error dan tetap terbuka; kalau resolve, halaman
+     * menutup dialog setelah me-refresh daftar.
+     */
+    onSubmit: (data: CategoryFormData) => Promise<void>;
 }
 
 type FieldErrors = Partial<Record<"name", string>>;
 
-const CategoryFormDialog = ({ open, mode, initial, onClose, onSubmit }: CategoryFormDialogProps) => {
-    const [name, setName] = useState(initial?.name ?? "");
-    const [type, setType] = useState<"expense" | "income">(initial?.type ?? "expense");
-    const [description, setDescription] = useState(initial?.description ?? "");
+/**
+ * Dialog tambah kategori (hanya tambah, backend tidak punya endpoint
+ * ubah kategori, jadi mode edit dihapus bersama aksi Edit di kartu).
+ * Backend juga tidak menyimpan deskripsi, jadi field itu dihapus.
+ */
+const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps) => {
+    const [name, setName] = useState("");
+    const [type, setType] = useState<"expense" | "income">("expense");
     const [errors, setErrors] = useState<FieldErrors>({});
-
-    const title = mode === "edit" ? "Edit Kategori" : "Tambah Kategori";
-    const subtitle =
-        mode === "edit"
-            ? "Ubah nama, tipe, dan deskripsi kategori ini."
-            : "Kategori baru hanya tersimpan di perangkat ini sampai terhubung ke backend.";
-    const submitLabel = mode === "edit" ? "Simpan Perubahan" : "Tambah Kategori";
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
+        if (isSubmitting) return;
         const next: FieldErrors = {};
         if (!name.trim()) {
             next.name = "Nama kategori wajib diisi.";
         }
         setErrors(next);
         if (Object.keys(next).length > 0) return;
-        onSubmit({ name: name.trim(), type, description: description.trim() });
+
+        setIsSubmitting(true);
+        setSubmitError(null);
+        void onSubmit({ name: name.trim(), type })
+            .catch((err: unknown) => {
+                // Pesan ApiError dari client.ts sudah ramah pengguna.
+                setSubmitError(
+                    err instanceof Error
+                        ? err.message
+                        : "Gagal menambah kategori. Coba lagi.",
+                );
+            })
+            .finally(() => setIsSubmitting(false));
     };
 
     return (
         <FormDialog
             open={open}
             titleId="category-dialog-title"
-            title={title}
-            subtitle={subtitle}
-            submitLabel={submitLabel}
+            title="Tambah Kategori"
+            subtitle="Kategori baru langsung tersimpan di akunmu."
+            submitLabel={isSubmitting ? "Menyimpan..." : "Tambah Kategori"}
             onClose={onClose}
             onSubmit={handleSubmit}
         >
+            {submitError !== null && (
+                <p role="alert" className="text-xs text-rose-600">
+                    {submitError}
+                </p>
+            )}
+
             <div className="space-y-1.5">
                 <label htmlFor="category-name" className="block text-xs sm:text-sm font-medium text-slate-700">
                     Nama Kategori
@@ -120,20 +139,6 @@ const CategoryFormDialog = ({ open, mode, initial, onClose, onSubmit }: Category
                     </label>
                 </div>
             </fieldset>
-
-            <div className="space-y-1.5">
-                <label htmlFor="category-description" className="block text-xs sm:text-sm font-medium text-slate-700">
-                    Deskripsi <span className="font-normal text-slate-400">(opsional)</span>
-                </label>
-                <textarea
-                    id="category-description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Contoh: Makanan dan minuman sehari-hari"
-                    rows={2}
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                />
-            </div>
         </FormDialog>
     );
 };

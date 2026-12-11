@@ -1,31 +1,29 @@
 import { useCallback, useState } from "react";
 import { SearchX, Tag, ChevronDown } from "lucide-react";
-import type { CategoryItem } from "../../../data/dummyCategories";
+import type { Category } from "../../../lib/api/types";
 import CategoryCard from "../../Molecules/CategoryCard";
 import SearchInput from "../../Molecules/SearchInput";
 import EmptyState from "../../Molecules/EmptyState";
 import { useListFilter } from "../../../hooks/useListFilter";
 
 interface CategoriesListProps {
-  categories: CategoryItem[];
+  categories: Category[];
   onAddCategory?: () => void;
-  onMoreClick?: (category: CategoryItem) => void;
-  onEdit?: (category: CategoryItem) => void;
-  onDelete?: (category: CategoryItem) => void;
+  onMoreClick?: (category: Category) => void;
+  onDelete?: (category: Category) => void;
 }
 
 const CategoriesList = ({
   categories,
   onAddCategory,
   onMoreClick,
-  onEdit,
   onDelete,
 }: CategoriesListProps) => {
   const [selectedType, setSelectedType] = useState<"all" | "expense" | "income">("all");
 
-  const getSearchText = useCallback((category: CategoryItem) => category.name, []);
+  const getSearchText = useCallback((category: Category) => category.name, []);
   const matchType = useCallback(
-    (category: CategoryItem) => selectedType === "all" || category.type === selectedType,
+    (category: Category) => selectedType === "all" || category.type === selectedType,
     [selectedType],
   );
   const {
@@ -105,7 +103,6 @@ const CategoriesList = ({
               key={category.id}
               category={category}
               onMoreClick={onMoreClick}
-              onEdit={onEdit}
               onDelete={onDelete}
             />
           ))}
