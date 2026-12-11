@@ -7,7 +7,7 @@ interface PageHeaderProps {
     actionLabel: string;
     onAction?: () => void;
     /**
-     * Atribut `type` tombol aksi. Hanya di-render kalau diisi —
+     * Atribut `type` tombol aksi. Hanya di-render kalau diisi.
      * CategoriesHeader memakai `type="button"`, WalletsHeader tidak
      * memakai atribut `type` sama sekali, dan perbedaan itu dipertahankan.
      */

@@ -143,7 +143,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                         type="button"
                         onClick={retryLastMessage}
                         disabled={rateLimitCountdown > 0 || isTyping}
-                        className="shrink-0 cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-40"
+                        className="shrink-0 cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         Coba lagi
                     </button>
@@ -173,13 +173,13 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                         aria-label="Tulis pesan atau transaksi"
                         maxLength={500}
                         disabled={rateLimitCountdown > 0}
-                        className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none disabled:opacity-50"
+                        className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     />
                     <button
                         type="submit"
                         disabled={!inputValue.trim() || isTyping || rateLimitCountdown > 0}
                         aria-label="Kirim pesan"
-                        className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white transition-all hover:bg-primary/90 disabled:opacity-40 disabled:hover:bg-primary cursor-pointer shrink-0"
+                        className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary cursor-pointer shrink-0"
                     >
                         <Send size={16} aria-hidden="true" />
                     </button>
