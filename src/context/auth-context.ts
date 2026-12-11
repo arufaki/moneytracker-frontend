@@ -21,9 +21,13 @@ export interface AuthContextValue {
     accessToken: string | null;
     isAuthenticated: boolean;
     isLoading: boolean;
+    /** Gagal boot sesaat (network/timeout/5xx) setelah semua retry; null kalau tidak ada. */
+    bootError: string | null;
     login: (email: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
     refresh: () => Promise<void>;
+    /** Ulangi pemulihan sesi boot (dipakai tombol "Coba lagi"). */
+    retryBoot: () => void;
     /**
      * Baca ulang token dari token store ke state (dipakai alur yang
      * menyimpan token tanpa lewat `login`, mis. callback Google OAuth).

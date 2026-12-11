@@ -54,11 +54,12 @@ export const authApi = {
     },
 
     /** 200 `{ "access_token" }` (di-rotasi). Cookie dikirim otomatis; tanpa body. */
-    async refresh(): Promise<AuthTokens> {
+    async refresh(timeoutMs?: number): Promise<AuthTokens> {
         return request<AuthTokens>("/auth/refresh", {
             method: "POST",
             skipAuth: true,
             headers: { "X-Requested-With": "XMLHttpRequest" },
+            timeoutMs,
         });
     },
 
