@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, Send, X } from "lucide-react";
+import { Sparkles, Send, TriangleAlert, X } from "lucide-react";
 import ChatMessage from "../../Molecules/ChatMessage";
 import { useChat } from "../../../hooks/useChat";
 import { useEscapeKey } from "../../../hooks/useEscapeKey";
@@ -9,8 +9,15 @@ interface ChatSidebarProps {
     onClose: () => void;
 }
 
+/** Contoh perintah yang benar-benar dipahami backend, untuk state kosong. */
+const EXAMPLE_PROMPTS = [
+    "Beli mie ayam 15rb dari GoPay",
+    "Saldo GoPay berapa?",
+    "Pengeluaran makan bulan ini berapa?",
+];
+
 const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
-    const { messages, isTyping, sendMessage } = useChat();
+    const { messages, isTyping, sendMessage, error, rateLimitCountdown, retryLastMessage, clearError } = useChat();
     const [inputValue, setInputValue] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -74,25 +81,82 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
 
             {/* Chat Body (Messages List) */}
             <div className="flex-1 overflow-y-auto p-4 space-y-2 scrollbar-thin [scrollbar-color:var(--color-slate-300)_transparent]">
-                {messages.map((msg) => (
-                    <ChatMessage key={msg.id} message={msg} />
-                ))}
-                {isTyping && (
-                    <div className="flex items-start gap-2.5 mb-4" aria-live="polite">
-                        <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-                            <Sparkles size={16} aria-hidden="true" />
+                {messages.length === 0 && !isTyping ? (
+                    <div className="flex min-h-full flex-col items-center justify-center gap-3 px-2 py-8 text-center">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <Sparkles size={20} aria-hidden="true" />
                         </div>
-                        <div className="rounded-2xl rounded-tl-xs bg-white px-4 py-3.5 shadow-xs border border-slate-100/80">
-                            <span className="flex items-center gap-1" aria-label="AI sedang mengetik">
-                                <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:0ms]" />
-                                <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:150ms]" />
-                                <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:300ms]" />
-                            </span>
+                        <p className="text-sm font-semibold text-slate-700">Belum ada percakapan</p>
+                        <p className="text-xs leading-relaxed text-slate-400">
+                            Tulis transaksimu dengan bahasa sehari-hari, atau coba salah satu contoh di bawah ini.
+                        </p>
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                            {EXAMPLE_PROMPTS.map((prompt) => (
+                                <button
+                                    key={prompt}
+                                    type="button"
+                                    onClick={() => setInputValue(prompt)}
+                                    className="cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 transition-colors hover:border-primary/40 hover:text-primary"
+                                >
+                                    {prompt}
+                                </button>
+                            ))}
                         </div>
                     </div>
+                ) : (
+                    <>
+                        {messages.map((msg) => (
+                            <ChatMessage key={msg.id} message={msg} />
+                        ))}
+                        {isTyping && (
+                            <div className="flex items-start gap-2.5 mb-4" aria-live="polite">
+                                <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                                    <Sparkles size={16} aria-hidden="true" />
+                                </div>
+                                <div className="rounded-2xl rounded-tl-xs bg-white px-4 py-3.5 shadow-xs border border-slate-100/80">
+                                    <span className="flex items-center gap-1" aria-label="AI sedang mengetik">
+                                        <span className="h-2 w-2 rounded-full bg-slate-400 motion-safe:animate-bounce [animation-delay:0ms]" />
+                                        <span className="h-2 w-2 rounded-full bg-slate-400 motion-safe:animate-bounce [animation-delay:150ms]" />
+                                        <span className="h-2 w-2 rounded-full bg-slate-400 motion-safe:animate-bounce [animation-delay:300ms]" />
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                    </>
                 )}
                 <div ref={messagesEndRef} />
             </div>
+
+            {/* Error banner: pesan ramah + hitung mundur rate limit + coba lagi */}
+            {error !== null && (
+                <div
+                    role="alert"
+                    className="mx-4 mb-2 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700"
+                >
+                    <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <p className="flex-1 leading-relaxed">
+                        {rateLimitCountdown > 0
+                            ? `Terlalu banyak pesan. Coba lagi dalam ${rateLimitCountdown} detik.`
+                            : error}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={retryLastMessage}
+                        disabled={rateLimitCountdown > 0 || isTyping}
+                        className="shrink-0 cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-40"
+                    >
+                        Coba lagi
+                    </button>
+                    <button
+                        type="button"
+                        onClick={clearError}
+                        aria-label="Tutup pesan"
+                        className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-rose-500 hover:bg-rose-100"
+                    >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                </div>
+            )}
 
             {/* Footer Input */}
             <div className="p-3 border-t border-slate-100 bg-white rounded-b-xl">
@@ -107,11 +171,13 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                         onChange={(e) => setInputValue(e.target.value)}
                         placeholder="Tulis pesan atau transaksi..."
                         aria-label="Tulis pesan atau transaksi"
-                        className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+                        maxLength={500}
+                        disabled={rateLimitCountdown > 0}
+                        className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none disabled:opacity-50"
                     />
                     <button
                         type="submit"
-                        disabled={!inputValue.trim()}
+                        disabled={!inputValue.trim() || isTyping || rateLimitCountdown > 0}
                         aria-label="Kirim pesan"
                         className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white transition-all hover:bg-primary/90 disabled:opacity-40 disabled:hover:bg-primary cursor-pointer shrink-0"
                     >
