@@ -21,6 +21,8 @@ export interface UseApiResult<T> {
     /** Jalankan ulang fetcher (membatalkan request yang masih jalan). */
     execute: () => void;
     reset: () => void;
+    /** Timpa data dari pemanggil (mis. optimistic update setelah create). */
+    setData: (next: T | ((prev: T | null) => T)) => void;
 }
 
 export function useApi<T>(
@@ -28,7 +30,7 @@ export function useApi<T>(
     options: { immediate?: boolean } = {},
 ): UseApiResult<T> {
     const { immediate = true } = options;
-    const [data, setData] = useState<T | null>(null);
+    const [data, setDataState] = useState<T | null>(null);
     const [isLoading, setIsLoading] = useState(immediate);
     const [error, setError] = useState<string | null>(null);
     const controllerRef = useRef<AbortController | null>(null);
@@ -50,7 +52,7 @@ export function useApi<T>(
         void fetcherRef
             .current(controller.signal)
             .then((result) => {
-                if (!controller.signal.aborted) setData(result);
+                if (!controller.signal.aborted) setDataState(result);
             })
             .catch((err: unknown) => {
                 if (controller.signal.aborted) return;
@@ -84,10 +86,21 @@ export function useApi<T>(
 
     const reset = useCallback(() => {
         controllerRef.current?.abort();
-        setData(null);
+        setDataState(null);
         setError(null);
         setIsLoading(false);
     }, []);
 
-    return { data, isLoading, error, execute, reset };
+    const setData = useCallback(
+        (next: T | ((prev: T | null) => T)) => {
+            setDataState((prev) =>
+                typeof next === "function"
+                    ? (next as (prev: T | null) => T)(prev)
+                    : next,
+            );
+        },
+        [],
+    );
+
+    return { data, isLoading, error, execute, reset, setData };
 }

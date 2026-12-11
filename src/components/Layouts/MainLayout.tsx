@@ -18,8 +18,8 @@ const MainLayout = () => {
             {/* Main Content Area */}
             <main className={`flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto transition-all duration-300 ${isChatOpen ? "lg:pr-130" : ""}`}>
                 <Outlet />
-                {/* Spacer agar konten tidak tertutup bottom nav floating (≤720px) */}
-                <div aria-hidden="true" className="h-24 min-[721px]:hidden" />
+                {/* Spacer agar konten tidak tertutup tombol chat melayang: tombol setinggi 56px di bottom-24 (≤720px) dan bottom-6 (≥721px) */}
+                <div aria-hidden="true" className="h-40 min-[721px]:h-24" />
             </main>
 
             {/* Bottom Navigation (mobile) */}

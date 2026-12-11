@@ -25,6 +25,7 @@ const Wallets = () => {
         isLoading,
         error,
         execute: refetchWallets,
+        setData: setWallets,
     } = useApi<Wallet[]>(() =>
         queryCache.get("wallets:list", () => walletsApi.list()),
     );
@@ -42,12 +43,15 @@ const Wallets = () => {
 
     const handleCreate = useCallback(
         async (form: WalletFormData) => {
-            await walletsApi.create(form);
+            const created = await walletsApi.create(form);
+            // Tampilkan langsung: refetch masih jalan, daftar tidak boleh
+            // terlihat gagal dengan state lama.
+            setWallets((prev) => [...(prev ?? []), created]);
             queryCache.invalidate("wallets");
             refetchWallets();
             setIsAddOpen(false);
         },
-        [refetchWallets],
+        [refetchWallets, setWallets],
     );
 
     return (
