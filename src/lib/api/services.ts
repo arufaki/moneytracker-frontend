@@ -74,7 +74,7 @@ export const authApi = {
     /**
      * URL redirect login Google. Backend merespons 307 ke Google, lalu
      * callback-nya mengarahkan kembali ke
-     * `{FRONTEND_URL}/auth/callback?access_token=...` (hanya access
+     * `{FRONTEND_URL}/auth-callback?access_token=...` (hanya access
      * token; refresh token diset backend sebagai cookie HttpOnly).
      * Dipakai dengan `window.location.href = authApi.googleAuthUrl()`,
      * bukan `fetch` (redirect tidak bisa diikuti fetch biasa).

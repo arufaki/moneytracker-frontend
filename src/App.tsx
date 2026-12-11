@@ -28,8 +28,8 @@ export default function App() {
                     <Routes>
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />
-                        <Route path="/auth/callback" element={<AuthCallback />} />
-                        <Route path="/auth/verify" element={<VerifyEmail />} />
+                        <Route path="/auth-callback" element={<AuthCallback />} />
+                        <Route path="/verify" element={<VerifyEmail />} />
                         <Route element={<ProtectedRoute />}>
                             <Route element={<MainLayout />}>
                                 <Route path="/" element={<Dashboard />} />

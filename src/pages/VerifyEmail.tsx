@@ -1,7 +1,7 @@
 /**
  * Tujuan link verifikasi email.
  *
- * Backend mengirim link `{FRONTEND_URL}/auth/verify?token=...`
+ * Backend mengirim link `{FRONTEND_URL}/verify?token=...`
  * (lihat `services/email_service.go`). Halaman ini memanggil backend
  * `GET /auth/verify?token=...` sekali, lalu menampilkan hasil:
  * sukses (lanjut masuk) atau gagal (link tidak valid/kedaluwarsa).

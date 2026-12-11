@@ -2,7 +2,7 @@
  * Tujuan redirect login Google.
  *
  * Backend (`controllers/auth_controller.go`, `GoogleCallback`)
- * mengarahkan ke sini: `/auth/callback?access_token=...` (hanya
+ * mengarahkan ke sini: `/auth-callback?access_token=...` (hanya
  * access token; refresh token diset backend sebagai cookie HttpOnly).
  * Halaman ini menyimpan access token di memori lalu mengganti URL
  * (replace) supaya token tidak tertinggal di history browser, dan
