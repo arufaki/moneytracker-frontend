@@ -23,7 +23,7 @@ export default function LoginHero() {
 
                 {/* Hero Graphic / Banner */}
                 <div className="w-full max-w-3xl pt-2">
-                    <img src={heroBanner} alt="Preview Dashboard Money Tracker AI" className="w-full h-auto drop-shadow-sm select-none" />
+                    <img src={heroBanner} alt="Preview Dashboard Money Tracker AI" className="aspect-[1474/793] w-full h-auto drop-shadow-sm select-none" />
                 </div>
             </div>
         </div>

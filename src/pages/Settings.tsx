@@ -11,8 +11,6 @@ import {
     Info,
 } from "lucide-react";
 import AuthField from "../components/Molecules/AuthField";
-import PasswordField from "../components/Molecules/PasswordField";
-import { usePasswordVisibility } from "../hooks/usePasswordVisibility";
 import { useAuth } from "../hooks/useAuth";
 import { EMAIL_PATTERN } from "../utils/validation";
 
@@ -103,13 +101,6 @@ const Settings = () => {
     const [profileErrors, setProfileErrors] = useState<{ name?: string; email?: string }>({});
     const [profileNote, setProfileNote] = useState(false);
 
-    const [currentPassword, setCurrentPassword] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const { showPassword: showPasswords, toggleShowPassword } = usePasswordVisibility();
-    const [passwordErrors, setPasswordErrors] = useState<{ current?: string; next?: string; confirm?: string }>({});
-    const [passwordNote, setPasswordNote] = useState(false);
-
     const persist = (next: StoredSettings) => {
         setSettings(next);
         try {
@@ -132,28 +123,6 @@ const Settings = () => {
         if (Object.keys(next).length > 0) return;
         persist({ ...settings, name: name.trim(), email: email.trim() });
         setProfileNote(true);
-    };
-
-    const handleChangePassword = (e: React.FormEvent) => {
-        e.preventDefault();
-        const next: { current?: string; next?: string; confirm?: string } = {};
-        if (!currentPassword) next.current = "Password saat ini wajib diisi.";
-        if (!newPassword) {
-            next.next = "Password baru wajib diisi.";
-        } else if (newPassword.length < 8) {
-            next.next = "Password baru minimal 8 karakter.";
-        }
-        if (!confirmPassword) {
-            next.confirm = "Konfirmasi password wajib diisi.";
-        } else if (newPassword && confirmPassword !== newPassword) {
-            next.confirm = "Konfirmasi password tidak cocok.";
-        }
-        setPasswordErrors(next);
-        if (Object.keys(next).length > 0) return;
-        setCurrentPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
-        setPasswordNote(true);
     };
 
     return (
@@ -272,90 +241,9 @@ const Settings = () => {
             {/* Keamanan */}
             <SectionCard
                 title="Keamanan"
-                description="Ubah password dan keluar dari akun."
+                description="Keluar dari akun."
                 icon={ShieldCheck}
             >
-                <form onSubmit={handleChangePassword} noValidate className="space-y-4">
-                    <PasswordField
-                        id="settings-current-password"
-                        label="Password Saat Ini"
-                        value={currentPassword}
-                        onChange={(value) => {
-                            setCurrentPassword(value);
-                            setPasswordNote(false);
-                            if (passwordErrors.current) setPasswordErrors((prev) => ({ ...prev, current: undefined }));
-                        }}
-                        placeholder="Masukkan password saat ini"
-                        autoComplete="current-password"
-                        error={passwordErrors.current}
-                        showPassword={showPasswords}
-                        onToggleShowPassword={toggleShowPassword}
-                    />
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="space-y-1.5">
-                            <label htmlFor="settings-new-password" className="block text-xs font-medium text-slate-700 sm:text-sm">
-                                Password Baru
-                            </label>
-                            <input
-                                id="settings-new-password"
-                                type={showPasswords ? "text" : "password"}
-                                value={newPassword}
-                                onChange={(e) => {
-                                    setNewPassword(e.target.value);
-                                    setPasswordNote(false);
-                                    if (passwordErrors.next) setPasswordErrors((prev) => ({ ...prev, next: undefined }));
-                                }}
-                                placeholder="Minimal 8 karakter"
-                                autoComplete="new-password"
-                                aria-invalid={Boolean(passwordErrors.next)}
-                                aria-describedby={passwordErrors.next ? "settings-new-password-error" : undefined}
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                            />
-                            {passwordErrors.next && (
-                                <p id="settings-new-password-error" className="text-xs text-rose-600">{passwordErrors.next}</p>
-                            )}
-                        </div>
-                        <div className="space-y-1.5">
-                            <label htmlFor="settings-confirm-password" className="block text-xs font-medium text-slate-700 sm:text-sm">
-                                Konfirmasi Password Baru
-                            </label>
-                            <input
-                                id="settings-confirm-password"
-                                type={showPasswords ? "text" : "password"}
-                                value={confirmPassword}
-                                onChange={(e) => {
-                                    setConfirmPassword(e.target.value);
-                                    setPasswordNote(false);
-                                    if (passwordErrors.confirm) setPasswordErrors((prev) => ({ ...prev, confirm: undefined }));
-                                }}
-                                placeholder="Ulangi password baru"
-                                autoComplete="new-password"
-                                aria-invalid={Boolean(passwordErrors.confirm)}
-                                aria-describedby={passwordErrors.confirm ? "settings-confirm-password-error" : undefined}
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                            />
-                            {passwordErrors.confirm && (
-                                <p id="settings-confirm-password-error" className="text-xs text-rose-600">{passwordErrors.confirm}</p>
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-                        <button
-                            type="submit"
-                            className="flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 cursor-pointer"
-                        >
-                            Ubah Password
-                        </button>
-                        {passwordNote && (
-                            <p role="status" className="text-center text-xs text-slate-500 sm:text-left">
-                                Ini simulasi saja: password belum benar-benar diubah. Pengubahan sungguhan menyusul di Fase 2.
-                            </p>
-                        )}
-                    </div>
-                </form>
-
                 <div className="border-t border-slate-100 pt-4">
                     <button
                         type="button"
