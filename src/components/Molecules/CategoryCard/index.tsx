@@ -8,7 +8,7 @@ import {
     Tag,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { CategoryItem } from "../../../data/dummyCategories";
+import type { Category } from "../../../lib/api/types";
 import CardMenu from "../CardMenu";
 import { useCardMenu } from "../../../hooks/useCardMenu";
 
@@ -38,13 +38,16 @@ const getCategoryVisual = (name: string): VisualConfig => {
 };
 
 interface CategoryCardProps {
-    category: CategoryItem;
-    onMoreClick?: (category: CategoryItem) => void;
-    onEdit?: (category: CategoryItem) => void;
-    onDelete?: (category: CategoryItem) => void;
+    category: Category;
+    onMoreClick?: (category: Category) => void;
+    onDelete?: (category: Category) => void;
 }
 
-const CategoryCard = ({ category, onMoreClick, onEdit, onDelete }: CategoryCardProps) => {
+/**
+ * Kartu kategori: menu Hapus saja, backend tidak punya endpoint ubah
+ * kategori. Baris deskripsi dihapus, API tidak mengembalikan deskripsi.
+ */
+const CategoryCard = ({ category, onMoreClick, onDelete }: CategoryCardProps) => {
     const menu = useCardMenu(category, onMoreClick);
     const visual = getCategoryVisual(category.name);
     const Icon = visual.icon;
@@ -63,7 +66,6 @@ const CategoryCard = ({ category, onMoreClick, onEdit, onDelete }: CategoryCardP
                             {isIncome ? "Pemasukan" : "Pengeluaran"}
                         </span>
                     </div>
-                    <p className="text-xs text-gray-400 mt-2">{category.description || (isIncome ? "Kategori pemasukan" : "Kategori pengeluaran")}</p>
                 </div>
             </div>
 
@@ -71,7 +73,6 @@ const CategoryCard = ({ category, onMoreClick, onEdit, onDelete }: CategoryCardP
                 menuLabel={`Opsi kategori ${category.name}`}
                 deleteConfirmText={`Hapus kategori ${category.name}?`}
                 menu={menu}
-                onEdit={() => onEdit?.(category)}
                 onDelete={() => onDelete?.(category)}
             />
         </div>
