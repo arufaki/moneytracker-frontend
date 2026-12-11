@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import type { TooltipItem } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
-import type { CategoryBreakdown } from "../../../data/dummyDashboard";
+import type { CategoryBreakdown } from "../../../lib/api/types";
 import { formatRupiah } from "../../../utils/format";
 import { getCategoryConfig } from "../../../constants/categoryConfig";
 import FilterMenu from "../../Molecules/FilterMenu";

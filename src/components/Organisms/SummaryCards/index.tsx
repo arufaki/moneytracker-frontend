@@ -1,6 +1,13 @@
 import { TrendingUp, Wallet, ArrowUpRight } from "lucide-react";
-import type { SummaryData } from "../../../data/dummyDashboard";
+import type { MonthlySummary } from "../../../lib/api/types";
 import { formatRupiah } from "../../../utils/format";
+
+/** Ringkasan API + persen pertumbuhan opsional (API belum menyediakan). */
+type SummaryData = MonthlySummary & {
+    income_growth_percentage?: number;
+    expense_growth_percentage?: number;
+    net_balance_growth_percentage?: number;
+};
 
 interface SummaryCardsProps {
     data: SummaryData;
