@@ -60,6 +60,7 @@ export function useChat() {
                 queryCache.invalidate("wallets");
                 queryCache.invalidate("categories");
                 queryCache.invalidate("summary");
+                queryCache.invalidate("transactions");
                 setLastFailedMessage(null);
             }
         } catch (err) {

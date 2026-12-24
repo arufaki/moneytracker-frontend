@@ -25,8 +25,9 @@ const Categories = () => {
         error,
         execute: refetchCategories,
         setData: setCategories,
-    } = useApi<Category[]>(() =>
-        queryCache.get("categories:list", () => categoriesApi.list()),
+    } = useApi<Category[]>(
+        () => queryCache.get("categories:list", () => categoriesApi.list()),
+        { refreshKeys: ["categories"] },
     );
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -47,11 +48,12 @@ const Categories = () => {
             // Tampilkan langsung: refetch masih jalan, daftar tidak boleh
             // terlihat gagal dengan state lama.
             setCategories((prev) => [...(prev ?? []), created]);
+            // Invalidate memicu silent refetch lewat subscription
+            // useApi, tidak perlu refetch manual lagi.
             queryCache.invalidate("categories");
-            refetchCategories();
             setIsAddOpen(false);
         },
-        [refetchCategories, setCategories],
+        [setCategories],
     );
 
     const handleDelete = useCallback(
@@ -70,10 +72,13 @@ const Categories = () => {
                 );
                 return;
             }
+            setCategories((prev) =>
+                (prev ?? []).filter((item) => item.id !== category.id),
+            );
+            // Invalidate memicu silent refetch lewat subscription useApi.
             queryCache.invalidate("categories");
-            refetchCategories();
         },
-        [refetchCategories],
+        [setCategories],
     );
 
     return (

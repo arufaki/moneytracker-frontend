@@ -13,6 +13,8 @@
  * (aturan `react-hooks/set-state-in-effect`).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { queryCache } from "../lib/api/queryCache";
+import { useRealtimeRefresh } from "./useRealtimeRefresh";
 
 export interface UseApiResult<T> {
     data: T | null;
@@ -25,11 +27,21 @@ export interface UseApiResult<T> {
     setData: (next: T | ((prev: T | null) => T)) => void;
 }
 
+export interface UseApiOptions {
+    immediate?: boolean;
+    /**
+     * Prefix resource (mis. `["wallets"]`) yang memicu silent refetch
+     * saat di-invalidate, saat window fokus, dan lewat polling.
+     * Lihat `useRealtimeRefresh`. Kosong berarti tidak realtime.
+     */
+    refreshKeys?: string[];
+}
+
 export function useApi<T>(
     fetcher: (signal: AbortSignal) => Promise<T>,
-    options: { immediate?: boolean } = {},
+    options: UseApiOptions = {},
 ): UseApiResult<T> {
-    const { immediate = true } = options;
+    const { immediate = true, refreshKeys } = options;
     const [data, setDataState] = useState<T | null>(null);
     const [isLoading, setIsLoading] = useState(immediate);
     const [error, setError] = useState<string | null>(null);
@@ -42,30 +54,44 @@ export function useApi<T>(
     useEffect(() => {
         fetcherRef.current = fetcher;
     });
+    // Untuk tahu apakah silent refetch boleh menelan error: kalau data
+    // lama sudah tampil, error polling tidak boleh menghapusnya.
+    const dataRef = useRef<T | null>(null);
+    useEffect(() => {
+        dataRef.current = data;
+    }, [data]);
 
     /**
      * Menjalankan fetcher dengan controller yang diberikan. TIDAK
      * memanggil `setState` sinkron, hanya memasang handler async,
      * jadi aman dipanggil dari dalam effect.
      */
-    const startFetch = useCallback((controller: AbortController) => {
-        void fetcherRef
-            .current(controller.signal)
-            .then((result) => {
-                if (!controller.signal.aborted) setDataState(result);
-            })
-            .catch((err: unknown) => {
-                if (controller.signal.aborted) return;
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : "Terjadi kesalahan.",
-                );
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) setIsLoading(false);
-            });
-    }, []);
+    const startFetch = useCallback(
+        (controller: AbortController, silent = false) => {
+            void fetcherRef
+                .current(controller.signal)
+                .then((result) => {
+                    if (controller.signal.aborted) return;
+                    setDataState(result);
+                    if (silent) setError(null);
+                })
+                .catch((err: unknown) => {
+                    if (controller.signal.aborted) return;
+                    // Silent refetch yang gagal saat data lama tampil:
+                    // biarkan data lama, jangan tampilkan error.
+                    if (silent && dataRef.current !== null) return;
+                    setError(
+                        err instanceof Error
+                            ? err.message
+                            : "Terjadi kesalahan.",
+                    );
+                })
+                .finally(() => {
+                    if (!controller.signal.aborted) setIsLoading(false);
+                });
+        },
+        [],
+    );
 
     const execute = useCallback(() => {
         controllerRef.current?.abort();
@@ -75,6 +101,23 @@ export function useApi<T>(
         setError(null);
         startFetch(controller);
     }, [startFetch]);
+
+    /**
+     * Refetch tanpa skeleton: cache resource dibuang dulu secara
+     * senyap (tanpa notify, supaya tidak memicu listener lagi) agar
+     * tidak kena TTL cache, lalu fetcher jalan di latar belakang.
+     */
+    const silentRefetch = useCallback(() => {
+        for (const key of refreshKeys ?? []) {
+            queryCache.invalidate(key, false);
+        }
+        controllerRef.current?.abort();
+        const controller = new AbortController();
+        controllerRef.current = controller;
+        startFetch(controller, true);
+    }, [refreshKeys, startFetch]);
+
+    useRealtimeRefresh(refreshKeys, silentRefetch);
 
     useEffect(() => {
         if (!immediate) return undefined;

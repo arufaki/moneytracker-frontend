@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, Send, TriangleAlert, X } from "lucide-react";
+import { CircleHelp, Sparkles, Send, TriangleAlert, X } from "lucide-react";
 import ChatMessage from "../../Molecules/ChatMessage";
 import { useChat } from "../../../hooks/useChat";
 import { useEscapeKey } from "../../../hooks/useEscapeKey";
@@ -8,23 +8,49 @@ import type { ChatMessageItem } from "../../../types/chat";
 interface ChatSidebarProps {
     isOpen: boolean;
     onClose: () => void;
+    onOpenHelp: () => void;
+    /** Contoh dari dialog bantuan yang mengisi input, tanpa mengirim. */
+    prefill: { text: string; nonce: number };
 }
 
 /** Contoh perintah yang benar-benar dipahami backend, untuk state kosong. */
 const EXAMPLE_PROMPTS = [
     "Beli mie ayam 15rb dari GoPay",
     "Saldo GoPay berapa?",
-    "Pengeluaran makan bulan ini berapa?",
+    "Pengeluaran bulan ini berapa?",
+    "Transaksi terakhirku apa aja?",
 ];
 
 /** Sapaan pembuka AI saat chat pertama kali dibuka, hanya tampilan state kosong, bukan pesan sungguhan. */
 const GREETING_TEXT =
     "Halo, saya Money Tracker AI, asisten pencatat keuanganmu. Ceritakan transaksimu dengan bahasa sehari-hari, atau kirim /help untuk melihat panduan lengkapnya.";
 
-const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
+const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, prefill }) => {
     const { messages, isTyping, sendMessage, error, rateLimitCountdown, retryLastMessage, clearError } = useChat();
     const [inputValue, setInputValue] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    // Contoh dari dialog bantuan mengisi input saat nonce berubah.
+    // Pola penyesuaian state saat render (rekomendasi React untuk
+    // state yang mengikuti prop), bukan setState di effect.
+    const [appliedPrefillNonce, setAppliedPrefillNonce] = useState(0);
+    if (prefill.nonce !== appliedPrefillNonce) {
+        setAppliedPrefillNonce(prefill.nonce);
+        if (prefill.nonce > 0) setInputValue(prefill.text);
+    }
+
+    const focusedPrefillNonceRef = useRef(0);
+    useEffect(() => {
+        if (
+            prefill.nonce > 0 &&
+            isOpen &&
+            focusedPrefillNonceRef.current !== prefill.nonce
+        ) {
+            focusedPrefillNonceRef.current = prefill.nonce;
+            inputRef.current?.focus();
+        }
+    }, [prefill.nonce, isOpen]);
 
     const [greetingTimestamp] = useState(() => {
         const now = new Date();
@@ -78,13 +104,23 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                         <h3 className="font-heading font-bold text-slate-800 text-sm leading-none truncate">Money Tracker AI</h3>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1">
+                        <button
+                            type="button"
+                            onClick={onOpenHelp}
+                            title="Bantuan"
+                            aria-label="Buka bantuan"
+                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        >
+                            <CircleHelp size={20} aria-hidden="true" />
+                        </button>
                         {/* Close button */}
                         <button
+                            type="button"
                             onClick={onClose}
                             title="Tutup Chat"
                             aria-label="Tutup Chat"
-                            className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer"
+                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             <X size={18} aria-hidden="true" />
                         </button>
@@ -92,7 +128,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                 </div>
 
                 {/* Subtitles */}
-                <p className="text-xs text-slate-400 leading-tight">Tulis transaksi, tanya saldo, atau minta ringkasan.</p>
+                <p className="text-xs leading-relaxed text-slate-500">Catat transaksi, tanya data keuangan, cek history, atau batalkan transaksi.</p>
             </div>
 
             {/* Chat Body (Messages List) */}
@@ -101,7 +137,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                     <div className="space-y-3">
                         <ChatMessage message={greetingMessage} />
                         <div className="flex flex-col items-center gap-3 px-2 pt-1 text-center">
-                            <p className="text-xs leading-relaxed text-slate-400">
+                            <p className="text-xs leading-relaxed text-slate-500">
                                 Atau coba salah satu contoh di bawah ini.
                             </p>
                             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -110,7 +146,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                                         key={prompt}
                                         type="button"
                                         onClick={() => setInputValue(prompt)}
-                                        className="cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 transition-colors hover:border-primary/40 hover:text-primary"
+                                        className="inline-flex min-h-11 max-w-full cursor-pointer items-center rounded-full border border-slate-200 bg-white px-3.5 py-2 text-left text-sm text-slate-700 transition-colors [overflow-wrap:anywhere] hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-primary/5"
                                     >
                                         {prompt}
                                     </button>
@@ -158,7 +194,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                         type="button"
                         onClick={retryLastMessage}
                         disabled={rateLimitCountdown > 0 || isTyping}
-                        className="shrink-0 cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg bg-rose-600 px-3 py-2 font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         Coba lagi
                     </button>
@@ -166,7 +202,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                         type="button"
                         onClick={clearError}
                         aria-label="Tutup pesan"
-                        className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-rose-500 hover:bg-rose-100"
+                        className="-my-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
                     >
                         <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -181,6 +217,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                 >
                     <Sparkles size={18} className="text-primary/70 shrink-0" aria-hidden="true" />
                     <input
+                        ref={inputRef}
                         type="text"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
@@ -188,13 +225,13 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose }) => {
                         aria-label="Tulis pesan atau transaksi"
                         maxLength={500}
                         disabled={rateLimitCountdown > 0}
-                        className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                        className="min-w-0 flex-1 bg-transparent text-base text-slate-800 placeholder-slate-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                     />
                     <button
                         type="submit"
                         disabled={!inputValue.trim() || isTyping || rateLimitCountdown > 0}
                         aria-label="Kirim pesan"
-                        className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary cursor-pointer shrink-0"
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-primary text-white transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary"
                     >
                         <Send size={16} aria-hidden="true" />
                     </button>

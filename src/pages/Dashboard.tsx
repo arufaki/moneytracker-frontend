@@ -62,11 +62,13 @@ const Dashboard = () => {
         isLoading: summaryLoading,
         error: summaryError,
         execute: refetchSummary,
-    } = useApi<MonthlySummary>(() =>
-        queryCache.get(
-            `summary:${selectedYear}:${selectedMonth}`,
-            () => summaryApi.get(selectedMonth, selectedYear),
-        ),
+    } = useApi<MonthlySummary>(
+        () =>
+            queryCache.get(
+                `summary:${selectedYear}:${selectedMonth}`,
+                () => summaryApi.get(selectedMonth, selectedYear),
+            ),
+        { refreshKeys: ["summary"] },
     );
 
     // Tiap ganti bulan, fetch ulang summary bulan itu. `execute` stabil
@@ -80,6 +82,7 @@ const Dashboard = () => {
     // pelengkap di Dashboard (halaman Wallets yang menampilkan errornya).
     const { data: wallets, isLoading: walletsLoading } = useApi<Wallet[]>(
         () => queryCache.get("wallets:list", () => walletsApi.list()),
+        { refreshKeys: ["wallets"] },
     );
 
     const handleMonthChange = (label: string) => {

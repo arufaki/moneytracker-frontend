@@ -26,8 +26,9 @@ const Wallets = () => {
         error,
         execute: refetchWallets,
         setData: setWallets,
-    } = useApi<Wallet[]>(() =>
-        queryCache.get("wallets:list", () => walletsApi.list()),
+    } = useApi<Wallet[]>(
+        () => queryCache.get("wallets:list", () => walletsApi.list()),
+        { refreshKeys: ["wallets"] },
     );
     const [isAddOpen, setIsAddOpen] = useState(false);
     const [selectedWalletId, setSelectedWalletId] = useState<number | null>(
@@ -47,11 +48,12 @@ const Wallets = () => {
             // Tampilkan langsung: refetch masih jalan, daftar tidak boleh
             // terlihat gagal dengan state lama.
             setWallets((prev) => [...(prev ?? []), created]);
+            // Invalidate memicu silent refetch lewat subscription
+            // useApi, tidak perlu refetch manual lagi.
             queryCache.invalidate("wallets");
-            refetchWallets();
             setIsAddOpen(false);
         },
-        [refetchWallets, setWallets],
+        [setWallets],
     );
 
     return (

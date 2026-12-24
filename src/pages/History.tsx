@@ -1,0 +1,538 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+    CircleCheck,
+    History as HistoryIcon,
+    LoaderCircle,
+    Search,
+    TriangleAlert,
+    Undo2,
+    X,
+} from "lucide-react";
+import CancelTransactionDialog from "../components/Organisms/CancelTransactionDialog";
+import EmptyState from "../components/Molecules/EmptyState";
+import PageHeader from "../components/Molecules/PageHeader";
+import SearchInput from "../components/Molecules/SearchInput";
+import { getCategoryConfig } from "../constants/categoryConfig";
+import { useListFilter } from "../hooks/useListFilter";
+import { useRealtimeRefresh } from "../hooks/useRealtimeRefresh";
+import { queryCache } from "../lib/api/queryCache";
+import { transactionsApi } from "../lib/api/services";
+import type {
+    TransactionHistoryItem,
+    TransactionType,
+} from "../lib/api/types";
+import {
+    formatTransactionDate,
+    signedAmountText,
+    transactionTitle,
+} from "../utils/transaction";
+
+const PAGE_SIZE = 20;
+
+type TypeFilter = "all" | TransactionType;
+
+const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
+    { value: "all", label: "Semua" },
+    { value: "income", label: "Pemasukan" },
+    { value: "expense", label: "Pengeluaran" },
+];
+
+function errorMessage(err: unknown, fallback: string): string {
+    return err instanceof Error && err.message ? err.message : fallback;
+}
+
+/** Urutan terbaru dulu: bandingkan waktu, lalu id sebagai penentu seri. */
+function isOlderThan(
+    item: TransactionHistoryItem,
+    boundary: TransactionHistoryItem,
+): boolean {
+    const itemTime = Date.parse(item.created_at);
+    const boundaryTime = Date.parse(boundary.created_at);
+    if (
+        !Number.isNaN(itemTime) &&
+        !Number.isNaN(boundaryTime) &&
+        itemTime !== boundaryTime
+    ) {
+        return itemTime < boundaryTime;
+    }
+    return item.id < boundary.id;
+}
+
+/**
+ * Gabungkan halaman pertama hasil refetch realtime dengan daftar yang
+ * sudah dimuat, tanpa membuang hasil "Muat lagi". Item lama yang
+ * masih lebih baru dari item terakhir halaman pertama tapi tidak ada
+ * di halaman pertama berarti sudah dibatalkan di device lain, jadi
+ * ikut hilang. Sisanya yang lebih lama dipertahankan.
+ */
+function mergeFirstPage(
+    previous: TransactionHistoryItem[],
+    fresh: TransactionHistoryItem[],
+): TransactionHistoryItem[] {
+    if (fresh.length < PAGE_SIZE) return fresh;
+    const freshIds = new Set(fresh.map((item) => item.id));
+    const boundary = fresh[fresh.length - 1];
+    const tail = previous.filter(
+        (item) => !freshIds.has(item.id) && isOlderThan(item, boundary),
+    );
+    return [...fresh, ...tail];
+}
+
+/**
+ * Riwayat transaksi dari `GET /api/transactions`, terbaru dulu.
+ * Filter tipe dan pencarian bekerja di client atas item yang sudah
+ * dimuat. Daftar ikut realtime lewat `useRealtimeRefresh`: invalidate
+ * transactions/wallets, window fokus, dan polling 25 detik me-refetch
+ * halaman pertama lalu menggabungkannya dengan daftar saat ini.
+ */
+const History = () => {
+    const [items, setItems] = useState<TransactionHistoryItem[]>([]);
+    const [total, setTotal] = useState(0);
+    const [isLoading, setIsLoading] = useState(true);
+    const [hasLoaded, setHasLoaded] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+    const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+    const [cancelTarget, setCancelTarget] =
+        useState<TransactionHistoryItem | null>(null);
+    const [cancelError, setCancelError] = useState<string | null>(null);
+    const [isCancelling, setIsCancelling] = useState(false);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+    const itemsRef = useRef<TransactionHistoryItem[]>([]);
+    useEffect(() => {
+        itemsRef.current = items;
+    }, [items]);
+
+    const listControllerRef = useRef<AbortController | null>(null);
+    const loadMoreControllerRef = useRef<AbortController | null>(null);
+    const successBannerRef = useRef<HTMLDivElement>(null);
+
+    // Pola sama seperti useApi: bukan async function, setState hanya di
+    // handler promise, jadi effect mount tidak memanggil setState sinkron.
+    const loadFirstPage = useCallback((silent: boolean) => {
+        listControllerRef.current?.abort();
+        const controller = new AbortController();
+        listControllerRef.current = controller;
+        return transactionsApi
+            .list(PAGE_SIZE, 0, controller.signal)
+            .then((response) => {
+                if (controller.signal.aborted) return;
+                setItems((previous) =>
+                    silent
+                        ? mergeFirstPage(previous, response.data)
+                        : response.data,
+                );
+                setTotal(response.total);
+                setError(null);
+                setHasLoaded(true);
+            })
+            .catch((err: unknown) => {
+                if (controller.signal.aborted) return;
+                // Refetch latar belakang yang gagal tidak menghapus daftar
+                // yang sudah tampil.
+                if (!silent || itemsRef.current.length === 0) {
+                    setError(
+                        errorMessage(err, "Gagal memuat riwayat transaksi."),
+                    );
+                    setHasLoaded(true);
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setIsLoading(false);
+            });
+    }, []);
+
+    useEffect(() => {
+        void loadFirstPage(false);
+        return () => listControllerRef.current?.abort();
+    }, [loadFirstPage]);
+
+    useRealtimeRefresh(["transactions", "wallets"], () => {
+        void loadFirstPage(true);
+    });
+
+    useEffect(() => {
+        if (successMessage !== null) successBannerRef.current?.focus();
+    }, [successMessage]);
+
+    const loadMore = useCallback(async () => {
+        if (isLoadingMore || items.length >= total) return;
+        setIsLoadingMore(true);
+        setLoadMoreError(null);
+        listControllerRef.current?.abort();
+        const controller = new AbortController();
+        listControllerRef.current = controller;
+        loadMoreControllerRef.current = controller;
+        try {
+            const response = await transactionsApi.list(
+                PAGE_SIZE,
+                items.length,
+                controller.signal,
+            );
+            if (controller.signal.aborted) return;
+            setItems((previous) => {
+                const knownIds = new Set(previous.map((item) => item.id));
+                const additions = response.data.filter(
+                    (item) => !knownIds.has(item.id),
+                );
+                return [...previous, ...additions];
+            });
+            setTotal(
+                response.data.length === 0 ? items.length : response.total,
+            );
+        } catch (err: unknown) {
+            if (controller.signal.aborted) return;
+            setLoadMoreError(
+                errorMessage(err, "Gagal memuat transaksi berikutnya."),
+            );
+        } finally {
+            if (loadMoreControllerRef.current === controller) {
+                setIsLoadingMore(false);
+            }
+        }
+    }, [isLoadingMore, items.length, total]);
+
+    const searchText = useCallback(
+        (item: TransactionHistoryItem) =>
+            `${transactionTitle(item)} ${item.category_name} ${item.wallet_name}`,
+        [],
+    );
+    const typeMatches = useCallback(
+        (item: TransactionHistoryItem) =>
+            typeFilter === "all" || item.type === typeFilter,
+        [typeFilter],
+    );
+    const { searchQuery, setSearchQuery, filteredItems } = useListFilter(
+        items,
+        searchText,
+        typeMatches,
+    );
+
+    const openCancelDialog = (item: TransactionHistoryItem) => {
+        setSuccessMessage(null);
+        setCancelError(null);
+        setCancelTarget(item);
+    };
+
+    const closeCancelDialog = useCallback(() => {
+        if (isCancelling) return;
+        setCancelTarget(null);
+        setCancelError(null);
+    }, [isCancelling]);
+
+    const confirmCancel = async () => {
+        if (cancelTarget === null || isCancelling) return;
+        setIsCancelling(true);
+        setCancelError(null);
+        try {
+            const response = await transactionsApi.cancel(cancelTarget.id);
+            const cancelledIds =
+                response.data.cancelled_ids.length > 0
+                    ? response.data.cancelled_ids
+                    : [cancelTarget.id];
+            const cancelledSet = new Set(cancelledIds);
+            setItems((previous) =>
+                previous.filter((item) => !cancelledSet.has(item.id)),
+            );
+            setTotal((previous) =>
+                Math.max(0, previous - cancelledIds.length),
+            );
+            setCancelTarget(null);
+            setSuccessMessage(
+                response.message || "Transaksi berhasil dibatalkan.",
+            );
+            // Halaman lain yang terbuka ikut segar lewat subscription.
+            queryCache.invalidate("wallets");
+            queryCache.invalidate("summary");
+            queryCache.invalidate("transactions");
+            queryCache.invalidate("categories");
+        } catch (err: unknown) {
+            setCancelError(
+                errorMessage(
+                    err,
+                    "Gagal membatalkan transaksi. Coba lagi.",
+                ),
+            );
+        } finally {
+            setIsCancelling(false);
+        }
+    };
+
+    const hasMore = items.length < total;
+    const isFilterActive =
+        typeFilter !== "all" || searchQuery.trim().length > 0;
+
+    return (
+        <div className="space-y-4 sm:space-y-6">
+            <PageHeader
+                title="History"
+                subtitle="Lihat transaksi yang sudah tercatat, dan batalkan yang salah catat."
+            />
+
+            {successMessage !== null && (
+                <div
+                    ref={successBannerRef}
+                    tabIndex={-1}
+                    role="status"
+                    aria-live="polite"
+                    className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                    <CircleCheck
+                        className="mt-0.5 h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <p className="min-w-0 flex-1 leading-relaxed break-words">
+                        {successMessage}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => setSuccessMessage(null)}
+                        aria-label="Tutup pesan"
+                        className="-my-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                </div>
+            )}
+
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div
+                    role="group"
+                    aria-label="Filter tipe transaksi"
+                    className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap"
+                >
+                    {TYPE_FILTERS.map((filter) => {
+                        const isActive = typeFilter === filter.value;
+                        return (
+                            <button
+                                key={filter.value}
+                                type="button"
+                                aria-pressed={isActive}
+                                onClick={() => setTypeFilter(filter.value)}
+                                className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full px-2 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-4 ${
+                                    isActive
+                                        ? "bg-primary font-semibold text-white shadow-sm"
+                                        : "border border-slate-200 bg-white font-medium text-slate-600 hover:border-primary/40 hover:text-primary active:bg-primary/5"
+                                }`}
+                            >
+                                {filter.label}
+                            </button>
+                        );
+                    })}
+                </div>
+                <SearchInput
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder="Cari deskripsi, kategori, wallet..."
+                    ariaLabel="Cari transaksi"
+                    className="relative w-full lg:w-80"
+                />
+            </div>
+
+            {isLoading && items.length === 0 ? (
+                <div
+                    role="status"
+                    aria-busy="true"
+                    aria-label="Memuat riwayat transaksi"
+                    className="divide-y divide-slate-100 rounded-xl border border-slate-100/80 bg-white shadow-sm"
+                >
+                    {[0, 1, 2, 3, 4].map((row) => (
+                        <div
+                            key={row}
+                            className="flex items-center gap-3 p-3.5 sm:p-4"
+                        >
+                            <div className="h-10 w-10 shrink-0 motion-safe:animate-pulse rounded-full bg-slate-100 sm:h-11 sm:w-11" />
+                            <div className="min-w-0 flex-1 space-y-2">
+                                <div className="h-4 w-2/3 motion-safe:animate-pulse rounded bg-slate-100" />
+                                <div className="h-3 w-1/2 motion-safe:animate-pulse rounded bg-slate-100" />
+                            </div>
+                            <div className="h-4 w-20 shrink-0 motion-safe:animate-pulse rounded bg-slate-100" />
+                        </div>
+                    ))}
+                </div>
+            ) : error !== null && items.length === 0 ? (
+                <EmptyState
+                    icon={
+                        <TriangleAlert className="h-6 w-6" aria-hidden="true" />
+                    }
+                    tone="muted"
+                    title="Gagal memuat history"
+                    subtitle={error}
+                    action={{
+                        label: "Coba Lagi",
+                        onClick: () => {
+                            setIsLoading(true);
+                            void loadFirstPage(false);
+                        },
+                        variant: "secondary",
+                    }}
+                />
+            ) : hasLoaded && items.length === 0 ? (
+                <EmptyState
+                    icon={
+                        <HistoryIcon className="h-6 w-6" aria-hidden="true" />
+                    }
+                    tone="primary"
+                    title="Belum ada transaksi"
+                    subtitle="Transaksi yang kamu catat lewat Chat AI akan muncul di sini."
+                />
+            ) : filteredItems.length === 0 ? (
+                <EmptyState
+                    icon={<Search className="h-6 w-6" aria-hidden="true" />}
+                    tone="muted"
+                    title="Tidak ada hasil"
+                    subtitle="Tidak ada transaksi yang cocok dari yang sudah dimuat. Coba kata kunci atau filter lain."
+                    action={
+                        hasMore
+                            ? {
+                                  label: "Muat Lagi",
+                                  onClick: () => {
+                                      void loadMore();
+                                  },
+                                  variant: "secondary",
+                              }
+                            : null
+                    }
+                />
+            ) : (
+                <>
+                    <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100/80 bg-white shadow-sm">
+                        {filteredItems.map((item) => {
+                            const config = getCategoryConfig(
+                                item.category_name,
+                            );
+                            const CategoryIcon = config.icon;
+                            const title = transactionTitle(item);
+                            return (
+                                <li
+                                    key={item.id}
+                                    className="flex items-start gap-2.5 p-3.5 sm:gap-3 sm:p-4"
+                                >
+                                    <span
+                                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full sm:h-11 sm:w-11 ${config.bg} ${config.text}`}
+                                    >
+                                        <CategoryIcon
+                                            className="h-5 w-5"
+                                            aria-hidden="true"
+                                        />
+                                    </span>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-sm font-medium break-words text-gray-900 [overflow-wrap:anywhere]">
+                                            {title}
+                                        </p>
+                                        <p className="mt-0.5 text-xs leading-relaxed break-words text-slate-500">
+                                            {item.type === "income"
+                                                ? "Pemasukan"
+                                                : "Pengeluaran"}{" "}
+                                            • {item.category_name} •{" "}
+                                            {item.wallet_name}
+                                        </p>
+                                        <p className="mt-0.5 text-xs text-slate-500">
+                                            {formatTransactionDate(
+                                                item.created_at,
+                                            )}
+                                        </p>
+                                    </div>
+                                    <div className="flex shrink-0 flex-col items-end gap-1">
+                                        <p
+                                            className={`pt-1 font-heading text-sm font-bold whitespace-nowrap sm:text-base ${
+                                                item.type === "income"
+                                                    ? "text-secondary"
+                                                    : "text-danger"
+                                            }`}
+                                        >
+                                            {signedAmountText(item)}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                openCancelDialog(item)
+                                            }
+                                            title={`Batalkan transaksi ${title}`}
+                                            aria-label={`Batalkan transaksi ${title}, ${signedAmountText(item)}`}
+                                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-rose-50 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-rose-100"
+                                        >
+                                            <Undo2
+                                                className="h-5 w-5"
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+
+                    <div className="space-y-3">
+                        <p className="text-center text-sm text-slate-500">
+                            {isFilterActive
+                                ? `Menampilkan ${filteredItems.length} hasil dari ${items.length} transaksi yang sudah dimuat`
+                                : `Menampilkan ${items.length} dari ${total} transaksi`}
+                        </p>
+
+                        {loadMoreError !== null && (
+                            <div
+                                role="alert"
+                                className="flex flex-col items-center gap-2 text-center"
+                            >
+                                <p className="flex items-start gap-2 text-sm text-rose-700">
+                                    <TriangleAlert
+                                        className="mt-0.5 h-4 w-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    <span className="break-words">
+                                        {loadMoreError}
+                                    </span>
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        void loadMore();
+                                    }}
+                                    className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                >
+                                    Coba Lagi
+                                </button>
+                            </div>
+                        )}
+
+                        {hasMore && (
+                            <div className="flex justify-center">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        void loadMore();
+                                    }}
+                                    disabled={isLoadingMore}
+                                    className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {isLoadingMore && (
+                                        <LoaderCircle
+                                            className="h-4 w-4 motion-safe:animate-spin"
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                    {isLoadingMore ? "Memuat..." : "Muat lagi"}
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </>
+            )}
+
+            <CancelTransactionDialog
+                item={cancelTarget}
+                isCancelling={isCancelling}
+                error={cancelError}
+                onClose={closeCancelDialog}
+                onConfirm={() => {
+                    void confirmCancel();
+                }}
+            />
+        </div>
+    );
+};
+
+export default History;

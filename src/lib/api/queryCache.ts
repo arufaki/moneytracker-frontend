@@ -23,6 +23,7 @@ interface CacheEntry {
 
 const entries = new Map<string, CacheEntry>();
 const inflight = new Map<string, Promise<unknown>>();
+const listeners = new Set<(prefix: string) => void>();
 
 export const DEFAULT_CACHE_TTL_MS = 60_000;
 
@@ -65,13 +66,38 @@ export const queryCache = {
         return promise;
     },
 
-    invalidate(keyOrPrefix: string): void {
+    /**
+     * Dengarkan invalidasi resource (mis. `"wallets"` setelah chat
+     * membuat wallet). Mengembalikan fungsi unsubscribe.
+     */
+    subscribe(listener: (prefix: string) => void): () => void {
+        listeners.add(listener);
+        return () => {
+            listeners.delete(listener);
+        };
+    },
+
+    /**
+     * Hapus cache per resource dan beri tahu subscriber supaya data
+     * yang sedang tampil di-refetch tanpa refresh manual.
+     * `notify: false` hanya membuang cache tanpa memicu listener,
+     * dipakai sebelum silent refetch agar tidak terjadi loop.
+     */
+    invalidate(keyOrPrefix: string, notify = true): void {
         for (const key of [...entries.keys()]) {
             if (matchesKey(key, keyOrPrefix)) entries.delete(key);
         }
         for (const key of [...inflight.keys()]) {
             if (matchesKey(key, keyOrPrefix)) inflight.delete(key);
         }
+        if (notify) {
+            for (const listener of [...listeners]) listener(keyOrPrefix);
+        }
+    },
+
+    /** Alias `invalidate(prefix, false)`: buang cache, tanpa notify. */
+    invalidateSilent(keyOrPrefix: string): void {
+        queryCache.invalidate(keyOrPrefix, false);
     },
 
     clear(): void {

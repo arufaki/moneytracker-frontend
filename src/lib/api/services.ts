@@ -21,8 +21,10 @@ import type {
     HealthStatus,
     LoginInput,
     MessageResponse,
+    CancelTransactionResponse,
     MonthlySummary,
     RegisterInput,
+    TransactionListResponse,
     Wallet,
 } from "./types";
 
@@ -151,6 +153,32 @@ export const chatApi = {
             method: "POST",
             body: { message },
         });
+    },
+};
+
+export const transactionsApi = {
+    /** Riwayat transaksi, terbaru dulu, satu halaman per panggilan. */
+    async list(
+        limit: number,
+        offset: number,
+        signal?: AbortSignal,
+    ): Promise<TransactionListResponse> {
+        return request<TransactionListResponse>(
+            `/api/transactions?limit=${limit}&offset=${offset}`,
+            { signal },
+        );
+    },
+
+    /**
+     * Batalkan satu transaksi dan kembalikan saldo wallet-nya.
+     * Pasangan transfer/top up ikut dibatalkan backend. Error 404/409
+     * diterjemahkan `client.ts` jadi `ApiError` berisi pesan backend.
+     */
+    async cancel(id: number): Promise<CancelTransactionResponse> {
+        return request<CancelTransactionResponse>(
+            `/api/transactions/${id}`,
+            { method: "DELETE" },
+        );
     },
 };
 

@@ -8,6 +8,7 @@ import { AuthProvider } from "./context/AuthContext";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Wallets = lazy(() => import("./pages/Wallets"));
 const Categories = lazy(() => import("./pages/Categories"));
+const History = lazy(() => import("./pages/History"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
@@ -35,6 +36,7 @@ export default function App() {
                                 <Route path="/" element={<Dashboard />} />
                                 <Route path="/wallets" element={<Wallets />} />
                                 <Route path="/categories" element={<Categories />} />
+                                <Route path="/history" element={<History />} />
                                 <Route path="/settings" element={<Settings />} />
                             </Route>
                         </Route>

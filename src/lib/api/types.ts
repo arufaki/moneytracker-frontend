@@ -22,7 +22,13 @@ export type ActionType =
     | "create_wallet"
     | "delete_wallet";
 
-export type IntentType = "record_transaction" | "manage_wallet" | "unknown";
+export type IntentType =
+    | "record_transaction"
+    | "manage_wallet"
+    | "conversation"
+    | "query_finance"
+    | "cancel_transaction"
+    | "unknown";
 
 export interface User {
     id: number;
@@ -76,9 +82,56 @@ export interface ParsedAction {
     description?: string;
 }
 
+/** Pertanyaan keuangan terstruktur hasil parse AI (intent `query_finance`). */
+export interface FinanceQuery {
+    kind: string;
+    wallet?: string;
+    category?: string;
+    period?: string;
+    limit?: number;
+}
+
 export interface ParsedIntent {
     intent: IntentType;
     actions: ParsedAction[];
+    /** Balasan percakapan biasa (intent `conversation`). */
+    reply?: string;
+    /** Pertanyaan keuangan yang dipahami AI (intent `query_finance`). */
+    query?: FinanceQuery;
+}
+
+/** Satu baris riwayat transaksi dari `GET /api/transactions`. */
+export interface TransactionHistoryItem {
+    id: number;
+    wallet_id: number;
+    wallet_name: string;
+    category_id: number;
+    category_name: string;
+    amount: number;
+    type: TransactionType;
+    description: string;
+    created_at: string;
+}
+
+/** Respons `GET /api/transactions`, terbaru dulu, dengan total semua baris. */
+export interface TransactionListResponse {
+    data: TransactionHistoryItem[];
+    total: number;
+    limit: number;
+    offset: number;
+}
+
+/**
+ * Respons `DELETE /api/transactions/:id`. `cancelled_ids` bisa lebih
+ * dari satu untuk pasangan transfer/top up yang ikut dibatalkan.
+ */
+export interface CancelTransactionResponse {
+    success: boolean;
+    message: string;
+    data: {
+        cancelled_ids: number[];
+        wallets: Wallet[];
+    };
 }
 
 export interface ChatRequest {
