@@ -14,6 +14,9 @@ export function mapAuthError(error: unknown): string {
         if (error.code === "NETWORK_ERROR" || error.code === "TIMEOUT") {
             return error.message;
         }
+        if (error.code === "RATE_LIMITED") {
+            return "Terlalu banyak percobaan masuk. Tunggu sebentar lalu coba lagi.";
+        }
         const message = error.message;
         if (message.includes("email is already registered")) {
             return "Email ini sudah terdaftar. Silakan masuk atau pakai email lain.";
@@ -32,6 +35,9 @@ export function mapAuthError(error: unknown): string {
         }
         if (message.includes("verification token expired")) {
             return "Link verifikasi sudah kedaluwarsa dan tidak bisa dipakai lagi.";
+        }
+        if (message.includes("invalid or expired login code")) {
+            return "Login Google gagal: kode masuk tidak valid atau sudah kedaluwarsa. Silakan coba masuk lagi.";
         }
         if (
             message.includes("invalid refresh token") ||

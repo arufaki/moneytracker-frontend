@@ -6,7 +6,7 @@
  * `GET /auth/verify?token=...` sekali, lalu menampilkan hasil:
  * sukses (lanjut masuk) atau gagal (link tidak valid/kedaluwarsa).
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { LoaderCircle } from "lucide-react";
 import LoginHero from "../components/Organisms/LoginHero";
@@ -26,6 +26,15 @@ export default function VerifyEmail() {
     const token = searchParams.get("token");
     const shownStatus: VerifyStatus = token === null ? "error" : status;
     const shownError = token === null ? "Link verifikasi tidak valid: token tidak ditemukan." : error;
+
+    // Bersihkan token dari URL sebelum paint/request berangkat,
+    // supaya tidak tertinggal di history/address bar. Token yang
+    // sudah dibaca saat render tetap dipakai untuk verifikasi.
+    useLayoutEffect(() => {
+        if (window.location.search || window.location.hash) {
+            window.history.replaceState(null, "", window.location.pathname);
+        }
+    }, []);
 
     useEffect(() => {
         if (startedRef.current || token === null) return;

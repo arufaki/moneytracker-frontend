@@ -79,13 +79,33 @@ export const authApi = {
     /**
      * URL redirect login Google. Backend merespons 307 ke Google, lalu
      * callback-nya mengarahkan kembali ke
-     * `{FRONTEND_URL}/auth-callback?access_token=...` (hanya access
-     * token; refresh token diset backend sebagai cookie HttpOnly).
+     * `{FRONTEND_URL}/auth-callback?code=<kode sekali pakai>`
+     * (tanpa access token di URL dan tanpa cookie refresh di
+     * redirect; kode ditukar lewat `googleExchange` di bawah).
      * Dipakai dengan `window.location.href = authApi.googleAuthUrl()`,
      * bukan `fetch` (redirect tidak bisa diikuti fetch biasa).
      */
     googleAuthUrl(): string {
         return `${getApiBaseUrl()}/auth/google`;
+    },
+
+    /**
+     * Tukar kode sekali pakai dari callback Google jadi sesi:
+     * 200 `{ "access_token" }` + cookie refresh HttpOnly diset
+     * backend. Kode tidak valid/kedaluwarsa/sudah dipakai dijawab
+     * 401 generik `invalid or expired login code`. Header
+     * `X-Requested-With` wajib (syarat backend, pola yang sama
+     * dengan refresh/logout); Origin dipenuhi fetch same-origin
+     * lewat proxy existing, cookie diterima lewat
+     * `credentials: 'include'` di `client.ts`.
+     */
+    async googleExchange(code: string): Promise<AuthTokens> {
+        return request<AuthTokens>("/auth/google/exchange", {
+            method: "POST",
+            body: { code },
+            skipAuth: true,
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+        });
     },
 };
 

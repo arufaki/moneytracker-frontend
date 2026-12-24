@@ -106,17 +106,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         let cancelled = false;
+        // Token saat boot mulai. Kalau selama boot berjalan sesi baru
+        // terbentuk lewat jalur lain (penukaran kode Google di
+        // /auth-callback, atau login manual), hasil boot yang datang
+        // belakangan tidak boleh menimpa atau menghapus sesi baru itu.
+        const tokenAtBootStart = getAccessToken();
+        const sessionChangedDuringBoot = (): boolean =>
+            getAccessToken() !== tokenAtBootStart;
         (async () => {
             try {
                 const tokens = await bootRefreshOnce();
-                if (cancelled) return;
+                if (cancelled || sessionChangedDuringBoot()) return;
                 setTokens(tokens);
                 setAuthState({
                     user: userFromToken(tokens.access_token),
                     accessToken: tokens.access_token,
                 });
             } catch (error) {
-                if (cancelled) return;
+                if (cancelled || sessionChangedDuringBoot()) return;
                 clearTokens();
                 setAuthState({ user: null, accessToken: null });
                 if (isTransientBootError(error)) {
@@ -170,7 +177,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const syncSession = useCallback(() => {
-        setAuthState(readStoredAuth());
+        const stored = readStoredAuth();
+        setAuthState(stored);
+        if (stored.accessToken !== null) {
+            // Sesi sudah terbentuk (mis. penukaran kode Google):
+            // state boot lama tidak boleh menahan pengguna di
+            // spinner/error pemulihan sesi.
+            setBootError(null);
+            setIsLoading(false);
+        }
     }, []);
 
     const value = useMemo<AuthContextValue>(
