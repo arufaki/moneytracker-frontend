@@ -29,6 +29,11 @@ export default function AuthCallback() {
     useEffect(() => {
         if (processedRef.current || !hasTokens) return;
         processedRef.current = true;
+        // Hapus token dari URL secepatnya, sebelum request apa pun
+        // berangkat dari halaman ini, supaya tidak bocor lewat
+        // Referer/history/log. Tujuan akhir tetap path internal "/"
+        // (tidak ada parameter redirect yang dibaca dari URL).
+        window.history.replaceState(null, "", "/auth-callback");
         setTokens({ access_token: accessToken as string });
         syncSession();
         navigate("/", { replace: true });

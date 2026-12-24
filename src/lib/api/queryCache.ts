@@ -95,6 +95,18 @@ export const queryCache = {
         }
     },
 
+    /**
+     * Isi/timpa cache dari hasil mutasi yang sudah membawa data
+     * terbaru (mis. profil setelah PATCH), supaya pembaca berikutnya
+     * langsung melihat data baru tanpa refetch. Tidak men-notify
+     * subscriber: pemanggil yang sedang tampil memperbarui state-nya
+     * sendiri dari respons yang sama.
+     */
+    set<T>(key: string, data: T, ttlMs: number = DEFAULT_CACHE_TTL_MS): void {
+        entries.set(key, { data, expiresAt: Date.now() + ttlMs });
+        inflight.delete(key);
+    },
+
     /** Alias `invalidate(prefix, false)`: buang cache, tanpa notify. */
     invalidateSilent(keyOrPrefix: string): void {
         queryCache.invalidate(keyOrPrefix, false);

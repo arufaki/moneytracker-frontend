@@ -30,10 +30,10 @@ const NavItem = ({ to, label, icon: Icon, disabled }: NavItemProps) => {
             end={to === "/"}
             title={label}
             className={({ isActive }) =>
-                `group relative flex items-center justify-center w-11 h-11 rounded-xl transition-all duration-200 focus-visible:outline-2 focus-visible:outline-white/70 ${
-                    isActive
-                        ? "bg-white/20 shadow-inner"
-                        : "hover:bg-white/10"
+                // Latar aktif digambar indikator meluncur di Sidebar,
+                // di sini cukup hover dan ketebalan ikon.
+                `group relative flex items-center justify-center w-11 h-11 rounded-xl transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white/70 ${
+                    isActive ? "" : "hover:bg-white/10"
                 }`
             }
         >

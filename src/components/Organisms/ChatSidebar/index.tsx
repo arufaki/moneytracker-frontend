@@ -89,7 +89,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
             aria-label="Chat AI"
             aria-hidden={!isOpen}
             inert={!isOpen}
-            className={`fixed inset-x-3 top-3 bottom-3 z-40 flex flex-col rounded-xl bg-white shadow-2xl border border-slate-100 transition-all duration-300 ease-in-out lg:inset-x-auto lg:right-4 lg:top-4 lg:bottom-4 lg:w-120 ${
+            className={`fixed inset-x-3 top-3 bottom-3 z-40 flex flex-col rounded-xl bg-white shadow-2xl border border-slate-100 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:inset-x-auto lg:right-4 lg:top-4 lg:bottom-4 lg:w-120 ${
                 isOpen ? "translate-x-0 opacity-100" : "translate-x-[110%] opacity-0 pointer-events-none"
             }`}
         >

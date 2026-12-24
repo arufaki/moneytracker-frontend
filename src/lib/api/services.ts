@@ -9,6 +9,8 @@
  * - Delete kategori: 200 `{ "message": "..." }`
  * - Summary: objek ringkasan langsung (tanpa amplop `data`)
  * - Chat: `ChatResponse` langsung (tanpa amplop `data`)
+ * - Profil: objek langsung atau amplop `data`, keduanya diterima
+ *   (lihat `unwrapProfile`)
  */
 import { getApiBaseUrl, request } from "./client";
 import type {
@@ -23,6 +25,7 @@ import type {
     MessageResponse,
     CancelTransactionResponse,
     MonthlySummary,
+    Profile,
     RegisterInput,
     TransactionListResponse,
     Wallet,
@@ -194,6 +197,93 @@ export const summaryApi = {
         const query = params.toString();
         return request<MonthlySummary>(
             `/api/summary${query ? `?${query}` : ""}`,
+        );
+    },
+};
+
+/**
+ * Respons profil bisa berupa objek profil langsung atau amplop
+ * `{ "data": profil }` mengikuti pola endpoint lain. Keduanya
+ * diterima; bentuk lain dianggap error supaya UI tidak menampilkan
+ * profil kosong seolah-olah berhasil.
+ */
+function unwrapProfile(raw: unknown): Profile {
+    const candidate =
+        raw !== null && typeof raw === "object" && "data" in raw
+            ? (raw as { data?: unknown }).data
+            : raw;
+    if (
+        candidate === null ||
+        typeof candidate !== "object" ||
+        typeof (candidate as Profile).name !== "string" ||
+        typeof (candidate as Profile).email !== "string"
+    ) {
+        throw new Error("Respons profil dari server tidak dikenali. Coba lagi.");
+    }
+    const profile = candidate as Profile;
+    return {
+        ...profile,
+        avatar_url: safeAvatarUrl(profile.avatar_url),
+    };
+}
+
+/**
+ * Hanya URL http/https yang boleh jadi `src` foto profil. Skema
+ * lain (javascript:, data:, blob: dari server, dsb.) dibuang jadi
+ * null sehingga UI menampilkan inisial, bukan me-render URL aneh
+ * dari data server/user.
+ */
+function safeAvatarUrl(value: unknown): string | null {
+    if (typeof value !== "string" || value === "") return null;
+    try {
+        const url = new URL(value);
+        return url.protocol === "https:" || url.protocol === "http:"
+            ? url.href
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+export const profileApi = {
+    async get(signal?: AbortSignal): Promise<Profile> {
+        return unwrapProfile(await request<unknown>("/api/profile", { signal }));
+    },
+
+    /** Ubah nama (1-100 karakter, divalidasi juga di server). */
+    async updateName(name: string): Promise<Profile> {
+        return unwrapProfile(
+            await request<unknown>("/api/profile", {
+                method: "PATCH",
+                body: { name },
+            }),
+        );
+    },
+
+    /**
+     * Upload foto profil (multipart, field `file`). File sudah
+     * di-crop persegi + dikompres di client (maks 512px JPEG).
+     * Server menjawab 503 dengan pesan Indonesia bila penyimpanan
+     * foto (R2) belum dikonfigurasi; pesan itu diteruskan apa adanya
+     * lewat `ApiError` dari client.
+     */
+    async uploadAvatar(file: File): Promise<Profile> {
+        const formData = new FormData();
+        formData.append("file", file);
+        return unwrapProfile(
+            await request<unknown>("/api/profile/avatar", {
+                method: "POST",
+                body: formData,
+                // Upload di koneksi lambat bisa melewati timeout
+                // default 15 detik walau file-nya kecil.
+                timeoutMs: 30_000,
+            }),
+        );
+    },
+
+    async removeAvatar(): Promise<Profile> {
+        return unwrapProfile(
+            await request<unknown>("/api/profile/avatar", { method: "DELETE" }),
         );
     },
 };

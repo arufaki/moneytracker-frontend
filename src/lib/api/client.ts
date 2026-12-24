@@ -36,10 +36,15 @@ export class ApiError extends Error {
     }
 }
 
-export type HttpMethod = "GET" | "POST" | "DELETE";
+export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
 export interface RequestOptions {
     method?: HttpMethod;
+    /**
+     * Body JSON biasa, atau `FormData` untuk upload multipart
+     * (mis. avatar). Untuk FormData, header Content-Type TIDAK
+     * diset manual supaya browser menulis boundary-nya sendiri.
+     */
     body?: unknown;
     signal?: AbortSignal;
     timeoutMs?: number;
@@ -145,8 +150,12 @@ async function requestWithRetry<T>(
     options.signal?.addEventListener("abort", onCallerAbort, { once: true });
 
     try {
+        const isFormData =
+            typeof FormData !== "undefined" && options.body instanceof FormData;
         const headers: Record<string, string> = {
-            "Content-Type": "application/json",
+            // FormData: biarkan browser menyetel
+            // `multipart/form-data; boundary=...` sendiri.
+            ...(isFormData ? {} : { "Content-Type": "application/json" }),
             ...options.headers,
         };
         if (!options.skipAuth) {
@@ -160,7 +169,12 @@ async function requestWithRetry<T>(
             method: options.method ?? "GET",
             credentials: "include",
             headers,
-            body: options.body === undefined ? undefined : JSON.stringify(options.body),
+            body:
+                options.body === undefined
+                    ? undefined
+                    : isFormData
+                      ? (options.body as FormData)
+                      : JSON.stringify(options.body),
             signal: controller.signal,
         });
 

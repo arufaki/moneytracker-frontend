@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { CircleHelp } from "lucide-react";
 import Sidebar from "../Organisms/Sidebar";
 import MobileNav from "../Organisms/MobileNav";
@@ -13,6 +13,16 @@ const MainLayout = () => {
     const [isChatOpen, setIsChatOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1024);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
     const [chatPrefill, setChatPrefill] = useState({ text: "", nonce: 0 });
+    const location = useLocation();
+    const mainRef = useRef<HTMLElement>(null);
+
+    // Halaman baru mulai dari atas, bukan meneruskan posisi scroll
+    // halaman sebelumnya. Animasi masuknya ada di pembungkus Outlet
+    // (key per pathname), hanya fade + geser 6px, jadi layout chat
+    // dan nav melayang tidak ikut bergerak.
+    useEffect(() => {
+        mainRef.current?.scrollTo({ top: 0 });
+    }, [location.pathname]);
 
     const handleSelectExample = (text: string) => {
         // Isi input chat saja, jangan kirim otomatis. User memeriksa
@@ -31,8 +41,10 @@ const MainLayout = () => {
             <Sidebar />
 
             {/* Main Content Area */}
-            <main className={`flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto transition-all duration-300 ${isChatOpen ? "lg:pr-130" : ""}`}>
-                <Outlet />
+            <main ref={mainRef} className={`flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto transition-[padding] duration-300 ease-out motion-reduce:transition-none ${isChatOpen ? "lg:pr-130" : ""}`}>
+                <div key={location.pathname} className="min-w-0 motion-safe:animate-page-in">
+                    <Outlet />
+                </div>
                 {/*
                   Spacer agar konten bawah tidak tertutup nav pill mobile,
                   tombol chat melayang, dan tombol bantuan di atasnya.
@@ -67,7 +79,7 @@ const MainLayout = () => {
                         onClick={() => setIsHelpOpen(true)}
                         title="Bantuan"
                         aria-label="Buka bantuan"
-                        className="fixed right-[22px] bottom-[164px] z-50 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-primary shadow-lg transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-primary/10 sm:right-[30px] min-[721px]:bottom-[92px]"
+                        className="fixed right-[22px] bottom-[164px] z-50 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-primary shadow-lg transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-primary/10 motion-safe:animate-dialog-pop-in sm:right-[30px] min-[721px]:bottom-[92px]"
                     >
                         <CircleHelp size={22} aria-hidden="true" />
                     </button>

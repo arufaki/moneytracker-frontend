@@ -10,6 +10,8 @@ import {
     X,
 } from "lucide-react";
 import { useDialog } from "../../../hooks/useDialog";
+import { usePresence } from "../../../hooks/usePresence";
+import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
 import InstallAppControl from "../../Molecules/InstallAppControl";
 
 interface HelpDialogProps {
@@ -82,24 +84,26 @@ const HELP_SECTIONS: HelpSection[] = [
 const HelpDialog = ({ open, onClose, onSelectExample }: HelpDialogProps) => {
     const panelRef = useRef<HTMLDivElement>(null);
     useDialog({ open, onClose, containerRef: panelRef });
+    const { rendered, isClosing } = usePresence(open);
 
-    if (!open) return null;
+    if (!rendered) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
             <button
                 type="button"
                 tabIndex={-1}
+                data-press="none"
                 aria-label="Tutup dialog bantuan"
                 onClick={onClose}
-                className="absolute inset-0 cursor-pointer bg-slate-900/40"
+                className={dialogOverlayClass(isClosing)}
             />
             <div
                 ref={panelRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="help-dialog-title"
-                className="relative flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl"
+                className={`relative flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl ${dialogPanelClass(isClosing)}`}
             >
                 <div className="flex items-start justify-between gap-4 p-5 pb-3 sm:p-6 sm:pb-4">
                     <div className="min-w-0">

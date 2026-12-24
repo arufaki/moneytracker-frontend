@@ -2,8 +2,6 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-    User,
-    Mail,
     Bell,
     Globe,
     ShieldCheck,
@@ -11,24 +9,26 @@ import {
     Info,
     Smartphone,
 } from "lucide-react";
-import AuthField from "../components/Molecules/AuthField";
 import InstallAppControl from "../components/Molecules/InstallAppControl";
+import ProfileCard from "../components/Organisms/ProfileCard";
 import { useAuth } from "../hooks/useAuth";
-import { EMAIL_PATTERN } from "../utils/validation";
 
 const SETTINGS_KEY = "moneytracker-settings";
 
+/**
+ * Preferensi lokal di perangkat ini saja. Profil (nama, email,
+ * foto) TIDAK lagi disimpan di sini; sumber kebenarannya backend
+ * lewat ProfileCard. Key lama `name`/`email` dari versi sebelumnya
+ * diabaikan saat dibaca dan hilang saat preferensi berikutnya
+ * disimpan, karena yang ditulis hanya tiga preferensi ini.
+ */
 interface StoredSettings {
-    name: string;
-    email: string;
     budgetReminder: boolean;
     weeklySummary: boolean;
     transactionAlerts: boolean;
 }
 
 const DEFAULT_SETTINGS: StoredSettings = {
-    name: "",
-    email: "",
     budgetReminder: true,
     weeklySummary: true,
     transactionAlerts: false,
@@ -38,7 +38,13 @@ const loadSettings = (): StoredSettings => {
     try {
         const raw = localStorage.getItem(SETTINGS_KEY);
         if (!raw) return DEFAULT_SETTINGS;
-        return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<StoredSettings>) };
+        const parsed = JSON.parse(raw) as Partial<StoredSettings>;
+        return {
+            budgetReminder: parsed.budgetReminder ?? DEFAULT_SETTINGS.budgetReminder,
+            weeklySummary: parsed.weeklySummary ?? DEFAULT_SETTINGS.weeklySummary,
+            transactionAlerts:
+                parsed.transactionAlerts ?? DEFAULT_SETTINGS.transactionAlerts,
+        };
     } catch {
         return DEFAULT_SETTINGS;
     }
@@ -47,7 +53,7 @@ const loadSettings = (): StoredSettings => {
 const SectionCard = ({ title, description, icon: Icon, children }: {
     title: string;
     description: string;
-    icon: typeof User;
+    icon: typeof Bell;
     children: ReactNode;
 }) => (
     <section className="rounded-xl border border-slate-100/80 bg-white p-4 shadow-sm sm:p-6">
@@ -81,15 +87,21 @@ const ToggleRow = ({ label, description, checked, onChange }: {
             aria-checked={checked}
             aria-label={label}
             onClick={() => onChange(!checked)}
-            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${
-                checked ? "bg-primary" : "bg-slate-200"
-            }`}
+            className="relative h-11 w-12 shrink-0 cursor-pointer rounded-full"
         >
+            {/* Target sentuh 44px, rel visual tetap 28px di tengah. */}
             <span
-                className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${
-                    checked ? "left-[22px]" : "left-0.5"
+                aria-hidden="true"
+                className={`absolute top-1/2 left-0 h-7 w-12 -translate-y-1/2 rounded-full transition-colors ${
+                    checked ? "bg-primary" : "bg-slate-200"
                 }`}
-            />
+            >
+                <span
+                    className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                        checked ? "translate-x-5" : "translate-x-0"
+                    }`}
+                />
+            </span>
         </button>
     </div>
 );
@@ -98,10 +110,6 @@ const Settings = () => {
     const navigate = useNavigate();
     const { logout } = useAuth();
     const [settings, setSettings] = useState<StoredSettings>(loadSettings);
-    const [name, setName] = useState(settings.name);
-    const [email, setEmail] = useState(settings.email);
-    const [profileErrors, setProfileErrors] = useState<{ name?: string; email?: string }>({});
-    const [profileNote, setProfileNote] = useState(false);
 
     const persist = (next: StoredSettings) => {
         setSettings(next);
@@ -110,21 +118,6 @@ const Settings = () => {
         } catch {
             // Penyimpanan lokal tidak tersedia; pengaturan tetap berlaku selama halaman ini dibuka.
         }
-    };
-
-    const handleSaveProfile = (e: React.FormEvent) => {
-        e.preventDefault();
-        const next: { name?: string; email?: string } = {};
-        if (!name.trim()) next.name = "Nama wajib diisi.";
-        if (!email.trim()) {
-            next.email = "Email wajib diisi.";
-        } else if (!EMAIL_PATTERN.test(email.trim())) {
-            next.email = "Format email tidak valid.";
-        }
-        setProfileErrors(next);
-        if (Object.keys(next).length > 0) return;
-        persist({ ...settings, name: name.trim(), email: email.trim() });
-        setProfileNote(true);
     };
 
     return (
@@ -137,70 +130,8 @@ const Settings = () => {
                 </p>
             </div>
 
-            {/* Profil */}
-            <SectionCard
-                title="Profil"
-                description="Nama dan email yang tampil di aplikasi."
-                icon={User}
-            >
-                <div className="flex items-center gap-3">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-white">
-                        {name.trim() ? name.trim().charAt(0).toUpperCase() : <User className="h-6 w-6" aria-hidden="true" />}
-                    </div>
-                    <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-800">{name.trim() || "Belum ada nama"}</p>
-                        <p className="truncate text-xs text-slate-500">{email.trim() || "Belum ada email"}</p>
-                    </div>
-                </div>
-
-                <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
-                    <AuthField
-                        id="settings-name"
-                        label="Nama Lengkap"
-                        type="text"
-                        value={name}
-                        onChange={(value) => {
-                            setName(value);
-                            setProfileNote(false);
-                            if (profileErrors.name) setProfileErrors((prev) => ({ ...prev, name: undefined }));
-                        }}
-                        placeholder="Nama lengkap"
-                        autoComplete="name"
-                        icon={<User size={18} aria-hidden="true" />}
-                        error={profileErrors.name}
-                    />
-
-                    <AuthField
-                        id="settings-email"
-                        label="Email"
-                        type="email"
-                        value={email}
-                        onChange={(value) => {
-                            setEmail(value);
-                            setProfileNote(false);
-                            if (profileErrors.email) setProfileErrors((prev) => ({ ...prev, email: undefined }));
-                        }}
-                        placeholder="nama@email.com"
-                        autoComplete="email"
-                        icon={<Mail size={18} aria-hidden="true" />}
-                        error={profileErrors.email}
-                    />
-
-                    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-                        <button
-                            type="submit"
-                            className="flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 cursor-pointer"
-                        >
-                            Simpan Profil
-                        </button>
-                        {profileNote && (
-                            <p role="status" className="text-center text-xs text-secondary sm:text-left">
-                                Profil tersimpan di perangkat ini.
-                            </p>
-                        )}
-                    </div>
-                </form>
-            </SectionCard>
+            {/* Profil dari backend */}
+            <ProfileCard />
 
             {/* Preferensi */}
             <SectionCard

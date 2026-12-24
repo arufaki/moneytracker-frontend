@@ -31,6 +31,20 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
 
+    // Form segar tiap dialog dibuka. Reset saat membuka (bukan
+    // remount lewat key) supaya animasi keluar dialog tidak
+    // terpotong dan isi form tidak hilang di tengah animasi tutup.
+    const [prevOpen, setPrevOpen] = useState(open);
+    if (prevOpen !== open) {
+        setPrevOpen(open);
+        if (open) {
+            setName("");
+            setType("expense");
+            setErrors({});
+            setSubmitError(null);
+        }
+    }
+
     const handleSubmit = (e: React.SubmitEvent) => {
         e.preventDefault();
         if (isSubmitting) return;
@@ -87,7 +101,7 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
                     autoComplete="off"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? "category-name-error" : undefined}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
                 />
                 {errors.name && (
                     <p id="category-name-error" className="text-xs text-rose-600">

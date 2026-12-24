@@ -48,7 +48,7 @@ export default function VerifyEmail() {
                 <div className="flex-1 flex flex-col justify-center p-6 sm:p-10 lg:p-20">
                     {shownStatus === "loading" && (
                         <div role="status" aria-label="Memverifikasi email" className="flex flex-col items-center gap-3">
-                            <LoaderCircle className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+                            <LoaderCircle className="h-8 w-8 motion-safe:animate-spin text-primary" aria-hidden="true" />
                             <p className="text-sm text-slate-500">Memverifikasi email...</p>
                         </div>
                     )}

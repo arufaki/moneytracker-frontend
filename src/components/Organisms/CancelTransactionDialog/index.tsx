@@ -1,6 +1,8 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { useDialog } from "../../../hooks/useDialog";
+import { usePresence } from "../../../hooks/usePresence";
+import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
 import type { TransactionHistoryItem } from "../../../lib/api/types";
 import { formatRupiah } from "../../../utils/format";
 import {
@@ -36,31 +38,41 @@ const CancelTransactionDialog = ({
 }: CancelTransactionDialogProps) => {
     const panelRef = useRef<HTMLDivElement>(null);
     useDialog({ open: item !== null, onClose, containerRef: panelRef });
+    const { rendered, isClosing } = usePresence(item !== null);
 
-    if (item === null) return null;
+    // Item terakhir dipertahankan selama animasi keluar, karena
+    // pemanggil mengosongkan `item` begitu dialog ditutup.
+    const [lastItem, setLastItem] = useState(item);
+    if (item !== null && item !== lastItem) {
+        setLastItem(item);
+    }
+    const shownItem = item ?? lastItem;
 
-    const title = transactionTitle(item);
-    const isTransferPair = isTransferPairCategory(item.category_name);
+    if (!rendered || shownItem === null) return null;
+
+    const title = transactionTitle(shownItem);
+    const isTransferPair = isTransferPairCategory(shownItem.category_name);
     const balanceEffect =
-        item.type === "expense"
-            ? `Saldo ${item.wallet_name} akan bertambah ${formatRupiah(item.amount)}.`
-            : `Saldo ${item.wallet_name} akan berkurang ${formatRupiah(item.amount)}.`;
+        shownItem.type === "expense"
+            ? `Saldo ${shownItem.wallet_name} akan bertambah ${formatRupiah(shownItem.amount)}.`
+            : `Saldo ${shownItem.wallet_name} akan berkurang ${formatRupiah(shownItem.amount)}.`;
 
     return (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
             <button
                 type="button"
                 tabIndex={-1}
+                data-press="none"
                 aria-label="Tutup dialog"
                 onClick={onClose}
-                className="absolute inset-0 cursor-pointer bg-slate-900/40"
+                className={dialogOverlayClass(isClosing)}
             />
             <div
                 ref={panelRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="cancel-transaction-title"
-                className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl sm:p-6"
+                className={`relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl sm:p-6 ${dialogPanelClass(isClosing)}`}
             >
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
@@ -92,20 +104,20 @@ const CancelTransactionDialog = ({
                         </p>
                         <p
                             className={`shrink-0 font-heading text-base font-bold whitespace-nowrap ${
-                                item.type === "income"
+                                shownItem.type === "income"
                                     ? "text-secondary"
                                     : "text-danger"
                             }`}
                         >
-                            {signedAmountText(item)}
+                            {signedAmountText(shownItem)}
                         </p>
                     </div>
                     <p className="mt-1 text-sm break-words text-slate-500">
-                        {item.type === "income" ? "Pemasukan" : "Pengeluaran"}{" "}
-                        • {item.category_name} • {item.wallet_name}
+                        {shownItem.type === "income" ? "Pemasukan" : "Pengeluaran"}{" "}
+                        • {shownItem.category_name} • {shownItem.wallet_name}
                     </p>
                     <p className="mt-0.5 text-sm text-slate-500">
-                        {formatTransactionDate(item.created_at)}
+                        {formatTransactionDate(shownItem.created_at)}
                     </p>
                 </div>
 

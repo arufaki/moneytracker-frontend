@@ -128,6 +128,7 @@ const Dashboard = () => {
             {summaryLoading && summary === null ? (
                 <div
                     role="status"
+                    aria-busy="true"
                     aria-label="Memuat dashboard"
                     className="space-y-4 sm:space-y-6"
                 >

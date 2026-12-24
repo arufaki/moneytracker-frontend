@@ -88,6 +88,7 @@ const Categories = () => {
             {isLoading && categories === null ? (
                 <div
                     role="status"
+                    aria-busy="true"
                     aria-label="Memuat kategori"
                     className="space-y-4"
                 >
@@ -143,7 +144,6 @@ const Categories = () => {
             )}
 
             <CategoryFormDialog
-                key={isAddOpen ? "add-open" : "add-closed"}
                 open={isAddOpen}
                 onClose={() => setIsAddOpen(false)}
                 onSubmit={handleCreate}

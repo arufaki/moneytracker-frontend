@@ -1,5 +1,5 @@
 import { LogOut } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import logoSvg from "../../../assets/icons/logo.svg";
 import NavItem from "../../Molecules/NavItem";
 import { NAV_LINKS } from "../../../constants/navigation";
@@ -7,7 +7,11 @@ import { useAuth } from "../../../hooks/useAuth";
 
 const Sidebar = () => {
     const navigate = useNavigate();
+    const { pathname } = useLocation();
     const { logout } = useAuth();
+    const activeIndex = NAV_LINKS.findIndex((link) =>
+        link.to === "/" ? pathname === "/" : pathname.startsWith(link.to),
+    );
     return (
         <aside className="hidden min-[721px]:flex flex-col items-center justify-between m-4 rounded-3xl bg-primary py-6 px-3 shadow-2xl shadow-primary/40 w-18 shrink-0 z-10">
             {/* Logo */}
@@ -17,7 +21,18 @@ const Sidebar = () => {
                 </div>
 
                 {/* Nav Links */}
-                <nav aria-label="Navigasi utama" className="flex flex-col items-center gap-2 w-full">
+                <nav aria-label="Navigasi utama" className="relative flex flex-col items-center gap-2 w-full">
+                    {/* Indikator aktif meluncur vertikal mengikuti halaman:
+                        item 44px + gap 8px per langkah, transform saja. */}
+                    {activeIndex >= 0 && (
+                        <span
+                            aria-hidden="true"
+                            className="absolute top-0 left-1/2 h-11 w-11 rounded-xl bg-white/20 shadow-inner transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                            style={{
+                                transform: `translate(-50%, ${activeIndex * 52}px)`,
+                            }}
+                        />
+                    )}
                     {NAV_LINKS.map((link) => (
                         <NavItem
                             key={link.to}

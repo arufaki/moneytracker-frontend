@@ -42,7 +42,7 @@ const FilterMenu = ({ options, value, onChange, label, buttonLabel, buttonClassN
             {open && (
                 <div
                     role="menu"
-                    className="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+                    className="absolute right-0 z-50 mt-2 w-48 origin-top-right overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg motion-safe:animate-menu-in"
                 >
                     {options.map((option) => (
                         <button

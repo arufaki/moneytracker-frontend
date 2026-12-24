@@ -1,12 +1,16 @@
+import { useEffect, useRef } from "react";
 import { X, TriangleAlert } from "lucide-react";
 import { useApi } from "../../../hooks/useApi";
 import { useDialog } from "../../../hooks/useDialog";
+import { usePresence } from "../../../hooks/usePresence";
+import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
 import { walletsApi } from "../../../lib/api/services";
 import type { Wallet } from "../../../lib/api/types";
 import { formatRupiah } from "../../../utils/format";
 
 interface WalletDetailDialogProps {
     walletId: number;
+    open: boolean;
     onClose: () => void;
 }
 
@@ -25,25 +29,41 @@ function formatDateTime(iso: string): string {
  * Kerangka visual mengikuti FormDialog (overlay + panel + tombol
  * tutup + Escape), tapi tanpa <form> karena ini tampilan baca saja.
  */
-const WalletDetailDialog = ({ walletId, onClose }: WalletDetailDialogProps) => {
-    useDialog({ open: true, onClose });
+const WalletDetailDialog = ({ walletId, open, onClose }: WalletDetailDialogProps) => {
+    const panelRef = useRef<HTMLDivElement>(null);
+    useDialog({ open, onClose, containerRef: panelRef });
+    const { rendered, isClosing } = usePresence(open);
     const { data: wallet, isLoading, error, execute } = useApi<Wallet>(() =>
         walletsApi.get(walletId),
     );
+
+    // Komponen tetap terpasang selama animasi keluar, jadi data
+    // disegarkan tiap dialog dibuka lagi (saldo bisa berubah lewat
+    // chat). Data lama tetap tampil sampai yang baru datang.
+    const wasOpenRef = useRef(open);
+    useEffect(() => {
+        if (open && !wasOpenRef.current) execute();
+        wasOpenRef.current = open;
+    }, [open, execute]);
+
+    if (!rendered) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
             <button
                 type="button"
+                tabIndex={-1}
+                data-press="none"
                 aria-label="Tutup dialog"
                 onClick={onClose}
-                className="absolute inset-0 bg-slate-900/40 cursor-pointer"
+                className={dialogOverlayClass(isClosing)}
             />
             <div
+                ref={panelRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="wallet-detail-title"
-                className="relative w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-xl"
+                className={`relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl sm:pb-6 ${dialogPanelClass(isClosing)}`}
             >
                 <div className="flex items-start justify-between gap-4">
                     <div>
@@ -56,23 +76,24 @@ const WalletDetailDialog = ({ walletId, onClose }: WalletDetailDialogProps) => {
                     </div>
                     <button
                         type="button"
+                        data-dialog-initial-focus
                         onClick={onClose}
                         aria-label="Tutup dialog"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
                     </button>
                 </div>
 
                 <div className="mt-5">
-                    {isLoading ? (
-                        <div role="status" aria-label="Memuat detail wallet" className="space-y-3">
+                    {isLoading && wallet === null ? (
+                        <div role="status" aria-busy="true" aria-label="Memuat detail wallet" className="space-y-3">
                             <div className="h-5 w-2/3 motion-safe:animate-pulse rounded bg-slate-100" />
                             <div className="h-8 w-1/2 motion-safe:animate-pulse rounded bg-slate-100" />
                             <div className="h-4 w-full motion-safe:animate-pulse rounded bg-slate-100" />
                             <div className="h-4 w-3/4 motion-safe:animate-pulse rounded bg-slate-100" />
                         </div>
-                    ) : error !== null ? (
+                    ) : error !== null && wallet === null ? (
                         <div className="space-y-3">
                             <p role="alert" className="flex items-start gap-2 text-sm text-rose-600">
                                 <TriangleAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />

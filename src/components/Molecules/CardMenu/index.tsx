@@ -36,7 +36,7 @@ const CardMenu = ({ menuLabel, deleteConfirmText, menu, onEdit, onDelete }: Card
                     <div className="fixed inset-0 z-10" onClick={menu.closeMenu} />
                     <div
                         role="menu"
-                        className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-1.5 z-20"
+                        className="absolute right-0 top-full mt-1 w-44 origin-top-right bg-white rounded-xl shadow-lg border border-slate-100 py-1.5 z-20 motion-safe:animate-menu-in"
                     >
                         {menu.isConfirmingDelete ? (
                             <>

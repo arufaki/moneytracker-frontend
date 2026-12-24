@@ -10,8 +10,8 @@
  * - `Category.budget_limit` ada di respons, tapi endpoint create kategori
  *   TIDAK menerima `budget_limit` (hanya `name` + `type`), lihat
  *   `CreateCategoryInput`.
- * - Backend TIDAK punya endpoint profil (`/api/me`); identitas user di
- *   frontend hanya berasal dari klaim `user_id` di JWT (lihat tokenStore).
+ * - Profil user login berasal dari `GET /api/profile` (lihat `Profile`);
+ *   klaim JWT hanya berisi `user_id` (lihat tokenStore).
  */
 
 export type TransactionType = "income" | "expense";
@@ -38,6 +38,16 @@ export interface User {
     is_verified: boolean;
     created_at: string;
     updated_at: string;
+}
+
+/** Profil user login dari `/api/profile`. `avatar_url` null bila belum ada foto. */
+export interface Profile {
+    id: number;
+    name: string;
+    email: string;
+    avatar_url: string | null;
+    is_verified: boolean;
+    created_at: string;
 }
 
 export interface Wallet {

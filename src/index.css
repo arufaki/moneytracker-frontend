@@ -11,6 +11,113 @@
     --color-tertiary: #f47fa8;
     --color-base-bg: #f8f9ff;
     --color-danger: #f55172;
+
+    /*
+     * Gerak aplikasi: satu bahasa gerak yang tenang. Hanya
+     * transform/opacity, 180-260ms, easing melambat natural
+     * (cubic-bezier(0.22, 1, 0.36, 1)). Semua pemakai membungkusnya
+     * dengan varian motion-safe, jadi prefers-reduced-motion
+     * mematikan animasi ini sepenuhnya.
+     */
+    /* Tanpa fill forwards: transform sisa akan jadi containing
+       block bagi elemen fixed di dalam halaman. */
+    --animate-page-in: page-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    /* Tanpa fill forwards di semua animasi: keadaan akhir keyframe
+       sama dengan keadaan alami elemen, dan fill forwards akan
+       menimpa transform hover/tekan setelah animasi selesai. */
+    --animate-overlay-in: overlay-in 200ms ease-out;
+    --animate-overlay-out: overlay-out 180ms ease-in;
+    --animate-dialog-in: dialog-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-dialog-pop-in: dialog-pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-dialog-out: dialog-out 180ms ease-in;
+    --animate-menu-in: menu-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    /* Skeleton lebih tenang dari pulse bawaan: napas lambat, tidak berkedip. */
+    --animate-pulse: skeleton-pulse 1.8s ease-in-out infinite;
+
+    @keyframes page-in {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes overlay-in {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes overlay-out {
+        from {
+            opacity: 1;
+        }
+        to {
+            opacity: 0;
+        }
+    }
+
+    /* Bottom-sheet mobile: naik halus dari bawah. */
+    @keyframes dialog-in {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Dialog desktop: membesar sangat kecil ke ukuran penuh. */
+    @keyframes dialog-pop-in {
+        from {
+            opacity: 0;
+            transform: translateY(4px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes dialog-out {
+        from {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(8px) scale(0.99);
+        }
+    }
+
+    @keyframes menu-in {
+        from {
+            opacity: 0;
+            transform: translateY(-2px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes skeleton-pulse {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.55;
+        }
+    }
 }
 
 :root {
@@ -46,6 +153,37 @@ body {
     :focus-visible {
         outline: 2px solid var(--color-primary);
         outline-offset: 2px;
+    }
+
+    button,
+    a[href] {
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+/*
+ * Umpan balik tekan yang konsisten untuk tombol dan tautan:
+ * mengecil sangat kecil (0.97) saat ditekan, kembali halus saat
+ * dilepas. Aturan ini sengaja di luar @layer supaya properti
+ * transisinya tidak tertimpa utilitas transition-colors per
+ * komponen (yang akan membuat scale-nya meloncat tanpa transisi).
+ * Overlay dialog dikecualikan lewat data-press="none" supaya
+ * latar gelapnya tidak ikut mengecil dan membuka tepi layar.
+ * Mati total saat pengguna memilih reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):not([data-press="none"]),
+    a[href] {
+        transition-property:
+            color, background-color, border-color, opacity, transform,
+            box-shadow;
+        transition-duration: 180ms;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    button:not(:disabled):not([data-press="none"]):active,
+    a[href]:active {
+        transform: scale(0.97);
     }
 }
 

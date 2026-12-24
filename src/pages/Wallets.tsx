@@ -34,6 +34,9 @@ const Wallets = () => {
     const [selectedWalletId, setSelectedWalletId] = useState<number | null>(
         null,
     );
+    // Terpisah dari selectedWalletId supaya dialog detail tetap
+    // terpasang selama animasi keluarnya.
+    const [isDetailOpen, setIsDetailOpen] = useState(false);
 
     const walletList = wallets ?? [];
     const totalBalance = useMemo(
@@ -63,6 +66,7 @@ const Wallets = () => {
             {isLoading && wallets === null ? (
                 <div
                     role="status"
+                    aria-busy="true"
                     aria-label="Memuat wallet"
                     className="space-y-4"
                 >
@@ -93,13 +97,15 @@ const Wallets = () => {
                     <WalletsList
                         wallets={walletList}
                         onAddWallet={() => setIsAddOpen(true)}
-                        onSelect={(wallet) => setSelectedWalletId(wallet.id)}
+                        onSelect={(wallet) => {
+                            setSelectedWalletId(wallet.id);
+                            setIsDetailOpen(true);
+                        }}
                     />
                 </>
             )}
 
             <WalletFormDialog
-                key={isAddOpen ? "add-open" : "add-closed"}
                 open={isAddOpen}
                 onClose={() => setIsAddOpen(false)}
                 onSubmit={handleCreate}
@@ -108,7 +114,8 @@ const Wallets = () => {
                 <WalletDetailDialog
                     key={selectedWalletId}
                     walletId={selectedWalletId}
-                    onClose={() => setSelectedWalletId(null)}
+                    open={isDetailOpen}
+                    onClose={() => setIsDetailOpen(false)}
                 />
             )}
         </div>

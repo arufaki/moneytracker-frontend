@@ -1,6 +1,9 @@
+import { useRef } from "react";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { useDialog } from "../../../hooks/useDialog";
+import { usePresence } from "../../../hooks/usePresence";
+import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
 
 interface FormDialogProps {
     open: boolean;
@@ -32,23 +35,28 @@ const FormDialog = ({
     onSubmit,
     children,
 }: FormDialogProps) => {
-    useDialog({ open, onClose });
+    const panelRef = useRef<HTMLDivElement>(null);
+    useDialog({ open, onClose, containerRef: panelRef });
+    const { rendered, isClosing } = usePresence(open);
 
-    if (!open) return null;
+    if (!rendered) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
             <button
                 type="button"
+                tabIndex={-1}
+                data-press="none"
                 aria-label="Tutup dialog"
                 onClick={onClose}
-                className="absolute inset-0 bg-slate-900/40 cursor-pointer"
+                className={dialogOverlayClass(isClosing)}
             />
             <div
+                ref={panelRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-xl"
+                className={`relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl sm:pb-6 ${dialogPanelClass(isClosing)}`}
             >
                 <div className="flex items-start justify-between gap-4">
                     <div>
@@ -59,9 +67,10 @@ const FormDialog = ({
                     </div>
                     <button
                         type="button"
+                        data-dialog-initial-focus
                         onClick={onClose}
                         aria-label="Tutup dialog"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
                     </button>

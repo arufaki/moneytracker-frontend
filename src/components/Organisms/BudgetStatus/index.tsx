@@ -95,12 +95,14 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
                 aria-label={`Budget ${cat.category_name}: ${progressPercent}% terpakai`}
               >
                 <div
-                  className={`h-full rounded-full transition-all duration-500 ${
+                  className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out motion-reduce:transition-none ${
                     isOver ? "bg-danger" : "bg-secondary"
                   }`}
                   style={{
-                    // Minimal 5% agar progress bar tetap terlihat secara visual meskipun bernilai 0%
-                    width: `${Math.min(100, Math.max(5, progressPercent))}%`,
+                    // Minimal 5% agar progress bar tetap terlihat
+                    // secara visual meskipun bernilai 0%. scaleX
+                    // (transform) supaya tidak memicu layout.
+                    transform: `scaleX(${Math.min(100, Math.max(5, progressPercent)) / 100})`,
                   }}
                 />
               </div>
