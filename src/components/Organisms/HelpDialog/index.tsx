@@ -4,11 +4,13 @@ import {
     History,
     MessageCircleQuestion,
     ReceiptText,
+    Smartphone,
     Undo2,
     Wallet,
     X,
 } from "lucide-react";
 import { useDialog } from "../../../hooks/useDialog";
+import InstallAppControl from "../../Molecules/InstallAppControl";
 
 interface HelpDialogProps {
     open: boolean;
@@ -158,6 +160,21 @@ const HelpDialog = ({ open, onClose, onSelectExample }: HelpDialogProps) => {
                             </section>
                         );
                     })}
+
+                    <section className="border-t border-slate-100 pt-5">
+                        <h3 className="flex items-center gap-2.5 font-heading text-sm font-bold text-gray-900">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                <Smartphone
+                                    className="h-5 w-5"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                            Aplikasi di layar utama
+                        </h3>
+                        <div className="mt-2.5">
+                            <InstallAppControl />
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>

@@ -9,8 +9,10 @@ import {
     ShieldCheck,
     LogOut,
     Info,
+    Smartphone,
 } from "lucide-react";
 import AuthField from "../components/Molecules/AuthField";
+import InstallAppControl from "../components/Molecules/InstallAppControl";
 import { useAuth } from "../hooks/useAuth";
 import { EMAIL_PATTERN } from "../utils/validation";
 
@@ -257,6 +259,15 @@ const Settings = () => {
                         Keluar
                     </button>
                 </div>
+            </SectionCard>
+
+            {/* Aplikasi */}
+            <SectionCard
+                title="Aplikasi"
+                description="Akses MoneyTracker langsung dari layar utama perangkatmu."
+                icon={Smartphone}
+            >
+                <InstallAppControl />
             </SectionCard>
 
             {/* Tentang */}
