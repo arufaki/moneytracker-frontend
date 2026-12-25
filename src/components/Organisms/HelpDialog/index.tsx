@@ -47,7 +47,13 @@ const HELP_SECTIONS: HelpSection[] = [
         icon: MessageCircleQuestion,
         description:
             "Tanya saldo atau pengeluaranmu, AI menjawab dari data yang sudah tercatat.",
-        examples: ["Saldo GoPay berapa?", "Pengeluaran bulan ini berapa?"],
+        examples: [
+            "Saldo GoPay berapa?",
+            "Pengeluaran bulan ini berapa?",
+            "Pengeluaran hari ini buat apa aja? Tidak termasuk transfer",
+            "Pengeluaran terbesar dan terkecil bulan ini buat apa?",
+            "Total saldo GoPay dan DANA berapa?",
+        ],
     },
     {
         title: "Atur wallet",

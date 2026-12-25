@@ -144,9 +144,18 @@ export interface CancelTransactionResponse {
     };
 }
 
+/** Satu pesan riwayat chat yang dikirim sebagai konteks ke backend. */
+export interface ChatHistoryMessage {
+    role: "user" | "assistant";
+    /** Dipotong client maks. 500 karakter per pesan. */
+    content: string;
+}
+
 export interface ChatRequest {
     /** Pesan natural (Bahasa Indonesia), maks. 500 karakter. */
     message: string;
+    /** Maks. 8 pesan sebelumnya (user + assistant), urut kronologis. */
+    history?: ChatHistoryMessage[];
 }
 
 export interface ChatResponse {
@@ -173,6 +182,13 @@ export interface MonthlySummary {
     expense: number;
     net_balance: number;
     breakdown: CategoryBreakdown[];
+    /**
+     * Bulan transaksi pertama user, format "YYYY-MM", atau null bila
+     * belum ada transaksi. Opsional supaya respons backend lama (tanpa
+     * field ini) tetap diterima; picker bulan memperlakukannya sama
+     * seperti null.
+     */
+    first_transaction_month?: string | null;
 }
 
 export interface AuthTokens {

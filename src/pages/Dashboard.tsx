@@ -32,14 +32,37 @@ interface MonthOption {
     label: string;
 }
 
-/** 12 bulan terakhir sampai bulan berjalan, label "Desember 2026". */
-function buildMonthOptions(): MonthOption[] {
+/**
+ * Bulan yang bisa dipilih: dari bulan transaksi pertama user
+ * (`first_transaction_month`, "YYYY-MM") sampai bulan berjalan,
+ * inklusif, terbaru di atas supaya bulan terpilih dekat jempol dan
+ * langsung terlihat. Tanpa masa depan dan tanpa bulan sebelum ada
+ * data. Null, tidak valid, atau summary belum termuat/gagal hanya
+ * menyisakan bulan berjalan, bukan 12 bulan kalender.
+ */
+function buildMonthOptions(
+    firstTransactionMonth: string | null | undefined,
+): MonthOption[] {
     const now = new Date();
+    const currentIndex = now.getFullYear() * 12 + now.getMonth();
+    let firstIndex = currentIndex;
+    const match =
+        typeof firstTransactionMonth === "string"
+            ? /^(\d{4})-(\d{2})$/.exec(firstTransactionMonth)
+            : null;
+    if (match !== null) {
+        const firstMonth = Number(match[2]);
+        if (firstMonth >= 1 && firstMonth <= 12) {
+            firstIndex = Math.min(
+                Number(match[1]) * 12 + (firstMonth - 1),
+                currentIndex,
+            );
+        }
+    }
     const options: MonthOption[] = [];
-    for (let i = 11; i >= 0; i--) {
-        const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        const month = date.getMonth() + 1;
-        const year = date.getFullYear();
+    for (let index = currentIndex; index >= firstIndex; index--) {
+        const year = Math.floor(index / 12);
+        const month = (index % 12) + 1;
         options.push({ month, year, label: `${MONTHS_ID[month - 1]} ${year}` });
     }
     return options;
@@ -51,7 +74,6 @@ function buildMonthOptions(): MonthOption[] {
  * di-fetch ulang; data bulan lama tetap tampil sampai data baru datang.
  */
 const Dashboard = () => {
-    const monthOptions = useMemo(() => buildMonthOptions(), []);
     const now = new Date();
     const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
     const [selectedYear, setSelectedYear] = useState(now.getFullYear());
@@ -69,6 +91,13 @@ const Dashboard = () => {
                 () => summaryApi.get(selectedMonth, selectedYear),
             ),
         { refreshKeys: ["summary"] },
+    );
+
+    // Daftar bulan mengikuti bulan transaksi pertama dari summary.
+    // Selama summary belum termuat (atau gagal), hanya bulan berjalan.
+    const monthOptions = useMemo(
+        () => buildMonthOptions(summary?.first_transaction_month),
+        [summary?.first_transaction_month],
     );
 
     // Tiap ganti bulan, fetch ulang summary bulan itu. `execute` stabil

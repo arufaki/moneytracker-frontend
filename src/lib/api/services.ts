@@ -16,6 +16,7 @@ import { getApiBaseUrl, request } from "./client";
 import type {
     AuthTokens,
     Category,
+    ChatHistoryMessage,
     ChatResponse,
     CreateCategoryInput,
     CreateWalletInput,
@@ -168,13 +169,17 @@ export const categoriesApi = {
 
 export const chatApi = {
     /**
-     * Pesan natural (maks. 500 karakter). Rate limit backend 10/menit,
+     * Pesan natural (maks. 500 karakter) + riwayat maks. 8 pesan
+     * sebelumnya sebagai konteks. Rate limit backend 10/menit,
      * 429 diterjemahkan `client.ts` jadi `ApiError` `RATE_LIMITED`.
      */
-    async post(message: string): Promise<ChatResponse> {
+    async post(
+        message: string,
+        history: ChatHistoryMessage[] = [],
+    ): Promise<ChatResponse> {
         return request<ChatResponse>("/api/chat", {
             method: "POST",
-            body: { message },
+            body: { message, history },
         });
     },
 };

@@ -2,10 +2,27 @@ import { useEffect, useState } from "react";
 import { ApiError } from "../lib/api/client";
 import { queryCache } from "../lib/api/queryCache";
 import { chatApi } from "../lib/api/services";
+import type { ChatHistoryMessage } from "../lib/api/types";
 import type { ChatMessageItem } from "../types/chat";
 
 /** Hitung mundur rate limit: jendela backend 1 menit, tanpa header Retry-After. */
 const RATE_LIMIT_COUNTDOWN_SECONDS = 60;
+
+/** Konteks yang dikirim ke backend: maks. 8 pesan, 500 karakter per pesan. */
+const HISTORY_MAX_MESSAGES = 8;
+const HISTORY_MAX_CONTENT_LENGTH = 500;
+
+/**
+ * Riwayat untuk backend dari pesan-pesan sebelumnya di state chat.
+ * Sapaan pembuka tidak ada di state ini (hanya tampilan state kosong
+ * di ChatSidebar), jadi tidak pernah ikut terkirim sebagai konteks.
+ */
+function buildHistory(messages: ChatMessageItem[]): ChatHistoryMessage[] {
+    return messages.slice(-HISTORY_MAX_MESSAGES).map((message) => ({
+        role: message.role === "ai" ? "assistant" : "user",
+        content: message.content.slice(0, HISTORY_MAX_CONTENT_LENGTH),
+    }));
+}
 
 function timeNow(): string {
     const now = new Date();
@@ -34,7 +51,13 @@ export function useChat() {
     const [isTyping, setIsTyping] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [rateLimitCountdown, setRateLimitCountdown] = useState(0);
-    const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null);
+    // Riwayat ikut disimpan supaya retry mengirim konteks yang sama
+    // persis seperti percobaan pertama, bukan riwayat yang sudah
+    // memuat pesan gagal itu sendiri.
+    const [lastFailedMessage, setLastFailedMessage] = useState<{
+        content: string;
+        history: ChatHistoryMessage[];
+    } | null>(null);
 
     useEffect(() => {
         if (rateLimitCountdown === 0) return;
@@ -44,10 +67,10 @@ export function useChat() {
         return () => clearInterval(id);
     }, [rateLimitCountdown]);
 
-    const postMessage = async (content: string) => {
+    const postMessage = async (content: string, history: ChatHistoryMessage[]) => {
         setIsTyping(true);
         try {
-            const resp = await chatApi.post(content);
+            const resp = await chatApi.post(content, history);
             const aiMsg: ChatMessageItem = {
                 id: `ai-${Date.now()}`,
                 role: "ai",
@@ -65,7 +88,7 @@ export function useChat() {
             }
         } catch (err) {
             setError(mapChatError(err));
-            setLastFailedMessage(content);
+            setLastFailedMessage({ content, history });
             if (err instanceof ApiError && err.code === "RATE_LIMITED") {
                 setRateLimitCountdown(RATE_LIMIT_COUNTDOWN_SECONDS);
             }
@@ -86,13 +109,15 @@ export function useChat() {
             timestamp: timeNow(),
         };
         setMessages((prev) => [...prev, userMsg]);
-        void postMessage(trimmed);
+        // `messages` di sini masih pesan-pesan sebelumnya (pesan baru
+        // belum masuk state), jadi riwayat tidak memuat pesan ini.
+        void postMessage(trimmed, buildHistory(messages));
     };
 
     const retryLastMessage = () => {
         if (!lastFailedMessage || isTyping || rateLimitCountdown > 0) return;
         setError(null);
-        void postMessage(lastFailedMessage);
+        void postMessage(lastFailedMessage.content, lastFailedMessage.history);
     };
 
     const clearError = () => {
