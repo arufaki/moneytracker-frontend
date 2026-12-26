@@ -4,7 +4,7 @@ import { useDialog } from "../../../hooks/useDialog";
 import { usePresence } from "../../../hooks/usePresence";
 import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
 import type { TransactionHistoryItem } from "../../../lib/api/types";
-import { formatRupiah } from "../../../utils/format";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 import {
     formatTransactionDate,
     isTransferPairCategory,
@@ -36,6 +36,7 @@ const CancelTransactionDialog = ({
     onClose,
     onConfirm,
 }: CancelTransactionDialogProps) => {
+    const { t, formatMoney, locale } = useDisplaySettings();
     const panelRef = useRef<HTMLDivElement>(null);
     useDialog({ open: item !== null, onClose, containerRef: panelRef });
     const { rendered, isClosing } = usePresence(item !== null);
@@ -54,8 +55,14 @@ const CancelTransactionDialog = ({
     const isTransferPair = isTransferPairCategory(shownItem.category_name);
     const balanceEffect =
         shownItem.type === "expense"
-            ? `Saldo ${shownItem.wallet_name} akan bertambah ${formatRupiah(shownItem.amount)}.`
-            : `Saldo ${shownItem.wallet_name} akan berkurang ${formatRupiah(shownItem.amount)}.`;
+            ? t("cancelTx.balanceUp", {
+                  wallet: shownItem.wallet_name,
+                  amount: formatMoney(shownItem.amount),
+              })
+            : t("cancelTx.balanceDown", {
+                  wallet: shownItem.wallet_name,
+                  amount: formatMoney(shownItem.amount),
+              });
 
     return (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
@@ -63,7 +70,7 @@ const CancelTransactionDialog = ({
                 type="button"
                 tabIndex={-1}
                 data-press="none"
-                aria-label="Tutup dialog"
+                aria-label={t("common.closeDialog")}
                 onClick={onClose}
                 className={dialogOverlayClass(isClosing)}
             />
@@ -80,17 +87,17 @@ const CancelTransactionDialog = ({
                             id="cancel-transaction-title"
                             className="font-heading text-lg font-bold text-gray-900"
                         >
-                            Batalkan transaksi ini?
+                            {t("cancelTx.title")}
                         </h2>
                         <p className="mt-0.5 text-sm text-slate-500">
-                            Catatan dihapus dan saldo wallet dikembalikan.
+                            {t("cancelTx.subtitle")}
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={isCancelling}
-                        aria-label="Tutup dialog"
+                        aria-label={t("common.closeDialog")}
                         className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
@@ -109,22 +116,22 @@ const CancelTransactionDialog = ({
                                     : "text-danger"
                             }`}
                         >
-                            {signedAmountText(shownItem)}
+                            {signedAmountText(shownItem, formatMoney)}
                         </p>
                     </div>
                     <p className="mt-1 text-sm break-words text-slate-500">
-                        {shownItem.type === "income" ? "Pemasukan" : "Pengeluaran"}{" "}
+                        {shownItem.type === "income" ? t("common.income") : t("common.expense")}{" "}
                         • {shownItem.category_name} • {shownItem.wallet_name}
                     </p>
                     <p className="mt-0.5 text-sm text-slate-500">
-                        {formatTransactionDate(shownItem.created_at)}
+                        {formatTransactionDate(shownItem.created_at, locale, t("common.dateUnavailable"))}
                     </p>
                 </div>
 
                 <p className="mt-4 text-sm leading-relaxed text-slate-600">
                     {balanceEffect}
                     {isTransferPair &&
-                        " Pasangan transfernya juga ikut dibatalkan, jadi saldo kedua wallet kembali seperti sebelum transfer."}
+                        t("cancelTx.pairNote")}
                 </p>
 
                 {error !== null && (
@@ -148,7 +155,7 @@ const CancelTransactionDialog = ({
                         disabled={isCancelling}
                         className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
-                        Tidak jadi
+                        {t("common.neverMind")}
                     </button>
                     <button
                         type="button"
@@ -162,9 +169,7 @@ const CancelTransactionDialog = ({
                                 aria-hidden="true"
                             />
                         )}
-                        {isCancelling
-                            ? "Membatalkan..."
-                            : "Ya, batalkan transaksi"}
+                        {isCancelling ? t("cancelTx.busy") : t("cancelTx.confirm")}
                     </button>
                 </div>
             </div>

@@ -1,7 +1,7 @@
 import { Wallet, Smartphone, Landmark } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Wallet as ApiWallet } from "../../../lib/api/types";
-import { formatRupiah } from "../../../utils/format";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface WalletVisual {
     icon: LucideIcon;
@@ -37,6 +37,7 @@ interface WalletCardProps {
  * wallet, jadi tidak ada lagi aksi yang seolah-olah tersimpan.
  */
 const WalletCard = ({ wallet, onSelect }: WalletCardProps) => {
+    const { t, formatMoney } = useDisplaySettings();
     const visual = getWalletVisual(wallet.name);
     const Icon = visual.icon;
 
@@ -44,7 +45,7 @@ const WalletCard = ({ wallet, onSelect }: WalletCardProps) => {
         <button
             type="button"
             onClick={() => onSelect?.(wallet)}
-            aria-label={`Lihat detail wallet ${wallet.name}`}
+            aria-label={t("wallets.detailView", { name: wallet.name })}
             className="w-full bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-slate-100/80 flex items-start justify-between gap-2 transition-shadow hover:shadow-md cursor-pointer text-left"
         >
             <div className="flex items-start gap-4 min-w-0">
@@ -58,10 +59,10 @@ const WalletCard = ({ wallet, onSelect }: WalletCardProps) => {
                         {wallet.name}
                     </span>
                     <span className="block text-xl sm:text-2xl font-bold font-heading text-gray-900 mt-1">
-                        {formatRupiah(wallet.balance)}
+                        {formatMoney(wallet.balance)}
                     </span>
                     <span className="text-xs text-gray-400 block mt-1">
-                        Saldo tersedia
+                        {t("wallets.available")}
                     </span>
                 </div>
             </div>

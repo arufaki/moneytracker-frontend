@@ -11,6 +11,7 @@ import type { LucideIcon } from "lucide-react";
 import type { Category } from "../../../lib/api/types";
 import CardMenu from "../CardMenu";
 import { useCardMenu } from "../../../hooks/useCardMenu";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface VisualConfig {
     icon: LucideIcon;
@@ -48,6 +49,7 @@ interface CategoryCardProps {
  * kategori. Baris deskripsi dihapus, API tidak mengembalikan deskripsi.
  */
 const CategoryCard = ({ category, onMoreClick, onDelete }: CategoryCardProps) => {
+    const { t } = useDisplaySettings();
     const menu = useCardMenu(category, onMoreClick);
     const visual = getCategoryVisual(category.name);
     const Icon = visual.icon;
@@ -63,15 +65,15 @@ const CategoryCard = ({ category, onMoreClick, onDelete }: CategoryCardProps) =>
                     <h3 className="text-sm font-bold font-heading text-gray-900 truncate">{category.name}</h3>
                     <div className="mt-1">
                         <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${isIncome ? "bg-[#E8F8F0] text-[#10B981]" : "bg-[#FDECEF] text-danger"}`}>
-                            {isIncome ? "Pemasukan" : "Pengeluaran"}
+                            {isIncome ? t("common.income") : t("common.expense")}
                         </span>
                     </div>
                 </div>
             </div>
 
             <CardMenu
-                menuLabel={`Opsi kategori ${category.name}`}
-                deleteConfirmText={`Hapus kategori ${category.name}?`}
+                menuLabel={t("categories.options", { name: category.name })}
+                deleteConfirmText={t("categories.deleteConfirm", { name: category.name })}
                 menu={menu}
                 onDelete={() => onDelete?.(category)}
             />

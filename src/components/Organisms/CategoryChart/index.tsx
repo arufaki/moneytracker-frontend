@@ -4,11 +4,12 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import type { TooltipItem } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
 import type { CategoryBreakdown } from "../../../lib/api/types";
-import { formatRupiah } from "../../../utils/format";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
+import type { TranslationKey } from "../../../i18n/dictionary";
 import { getCategoryConfig } from "../../../constants/categoryConfig";
 import FilterMenu from "../../Molecules/FilterMenu";
 
-const PERIOD_OPTIONS = ["Bulan Ini", "Bulan Lalu", "3 Bulan Terakhir"];
+const PERIOD_KEYS: TranslationKey[] = ["period.thisMonth", "period.lastMonth", "period.last3Months"];
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -23,7 +24,8 @@ const CategoryChart = ({
   totalExpense,
   growthPercent,
 }: CategoryChartProps) => {
-  const [period, setPeriod] = useState(PERIOD_OPTIONS[0]);
+  const { t, formatMoney, locale } = useDisplaySettings();
+  const [period, setPeriod] = useState<TranslationKey>(PERIOD_KEYS[0]);
   const chartData = useMemo(
     () => ({
       labels: categories.map((cat) => cat.category_name),
@@ -50,7 +52,7 @@ const CategoryChart = ({
           callbacks: {
             label: (context: TooltipItem<"doughnut">) => {
               const val = (context.raw as number) || 0;
-              return ` Rp ${val.toLocaleString("id-ID")}`;
+              return ` ${formatMoney(val)}`;
             },
           },
         },
@@ -58,7 +60,7 @@ const CategoryChart = ({
       responsive: true,
       maintainAspectRatio: false,
     }),
-    []
+    [formatMoney]
   );
 
   return (
@@ -66,14 +68,17 @@ const CategoryChart = ({
       {/* Card Header */}
       <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
         <h3 className="text-base sm:text-lg font-bold font-heading text-gray-900">
-          Pengeluaran per Kategori
+          {t("chart.title")}
         </h3>
         <FilterMenu
-          options={PERIOD_OPTIONS}
-          value={period}
-          onChange={setPeriod}
-          label="Pilih periode pengeluaran per kategori"
-          buttonLabel={<span>{period}</span>}
+          options={PERIOD_KEYS.map((key) => t(key))}
+          value={t(period)}
+          onChange={(label) => {
+            const key = PERIOD_KEYS.find((item) => t(item) === label);
+            if (key) setPeriod(key);
+          }}
+          label={t("chart.pickPeriod")}
+          buttonLabel={<span>{t(period)}</span>}
         />
       </div>
 
@@ -86,10 +91,10 @@ const CategoryChart = ({
           {/* Center Overlay Text */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none p-2">
             <span className="text-sm sm:text-base font-bold font-heading text-gray-900 leading-tight">
-              {formatRupiah(totalExpense)}
+              {formatMoney(totalExpense)}
             </span>
             <span className="text-[11px] font-medium text-gray-400 mt-0.5">
-              Total Pengeluaran
+              {t("chart.totalExpense")}
             </span>
             {growthPercent !== undefined && (
               <span className="mt-1 px-2 py-0.5 rounded-full bg-rose-50 text-danger text-[11px] font-semibold inline-flex items-center gap-0.5">
@@ -119,10 +124,10 @@ const CategoryChart = ({
                 </div>
                 <div className="flex items-center gap-4 text-right shrink-0">
                   <span className="text-gray-600 font-medium">
-                    {formatRupiah(cat.total)}
+                    {formatMoney(cat.total)}
                   </span>
                   <span className="text-gray-400 text-xs min-w-12.5 text-right">
-                    {cat.percentage.toFixed(2)}%
+                    {cat.percentage.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
                   </span>
                 </div>
               </div>

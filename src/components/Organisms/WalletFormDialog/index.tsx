@@ -1,5 +1,6 @@
 import { useState } from "react";
 import FormDialog from "../FormDialog";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 export interface WalletFormData {
     name: string;
@@ -24,6 +25,7 @@ type FieldErrors = Partial<Record<"name" | "balance", string>>;
  * ubah wallet, jadi mode edit dihapus bersama aksi Edit di kartu).
  */
 const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) => {
+    const { t } = useDisplaySettings();
     const [name, setName] = useState("");
     const [balanceText, setBalanceText] = useState("");
     const [errors, setErrors] = useState<FieldErrors>({});
@@ -51,12 +53,12 @@ const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) =>
         const balance = Number(balanceText);
 
         if (!name.trim()) {
-            next.name = "Nama wallet wajib diisi.";
+            next.name = t("walletForm.nameRequired");
         }
         if (!balanceText.trim()) {
-            next.balance = "Saldo awal wajib diisi.";
+            next.balance = t("walletForm.balanceRequired");
         } else if (!Number.isFinite(balance) || balance < 0) {
-            next.balance = "Saldo harus berupa angka 0 atau lebih.";
+            next.balance = t("walletForm.balanceInvalid");
         }
 
         setErrors(next);
@@ -70,7 +72,7 @@ const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) =>
                 setSubmitError(
                     err instanceof Error
                         ? err.message
-                        : "Gagal menambah wallet. Coba lagi.",
+                        : t("walletForm.failed"),
                 );
             })
             .finally(() => setIsSubmitting(false));
@@ -80,9 +82,9 @@ const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) =>
         <FormDialog
             open={open}
             titleId="wallet-dialog-title"
-            title="Tambah Wallet"
-            subtitle="Wallet baru langsung tersimpan di akunmu."
-            submitLabel={isSubmitting ? "Menyimpan..." : "Tambah Wallet"}
+            title={t("walletForm.title")}
+            subtitle={t("walletForm.subtitle")}
+            submitLabel={isSubmitting ? t("common.saving") : t("walletForm.title")}
             onClose={onClose}
             onSubmit={handleSubmit}
         >
@@ -94,7 +96,7 @@ const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) =>
 
             <div className="space-y-1.5">
                 <label htmlFor="wallet-name" className="block text-xs sm:text-sm font-medium text-slate-700">
-                    Nama Wallet
+                    {t("walletForm.name")}
                 </label>
                 <input
                     id="wallet-name"
@@ -104,7 +106,7 @@ const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) =>
                         setName(e.target.value);
                         if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                     }}
-                    placeholder="Contoh: GoPay"
+                    placeholder={t("walletForm.namePlaceholder")}
                     autoComplete="off"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? "wallet-name-error" : undefined}
@@ -119,7 +121,7 @@ const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) =>
 
             <div className="space-y-1.5">
                 <label htmlFor="wallet-balance" className="block text-xs sm:text-sm font-medium text-slate-700">
-                    Saldo Awal (Rp)
+                    {t("walletForm.initialBalance")}
                 </label>
                 <input
                     id="wallet-balance"

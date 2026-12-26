@@ -10,21 +10,14 @@ import { useApi } from "../hooks/useApi";
 import { summaryApi, walletsApi } from "../lib/api/services";
 import { queryCache } from "../lib/api/queryCache";
 import type { MonthlySummary, Wallet } from "../lib/api/types";
+import { useDisplaySettings } from "../hooks/useDisplaySettings";
 
-const MONTHS_ID = [
-    "Januari",
-    "Februari",
-    "Maret",
-    "April",
-    "Mei",
-    "Juni",
-    "Juli",
-    "Agustus",
-    "September",
-    "Oktober",
-    "November",
-    "Desember",
-];
+function monthLabel(month: number, year: number, locale: string): string {
+    return new Date(year, month - 1, 1).toLocaleDateString(locale, {
+        month: "long",
+        year: "numeric",
+    });
+}
 
 interface MonthOption {
     month: number;
@@ -42,6 +35,7 @@ interface MonthOption {
  */
 function buildMonthOptions(
     firstTransactionMonth: string | null | undefined,
+    locale: string,
 ): MonthOption[] {
     const now = new Date();
     const currentIndex = now.getFullYear() * 12 + now.getMonth();
@@ -63,7 +57,7 @@ function buildMonthOptions(
     for (let index = currentIndex; index >= firstIndex; index--) {
         const year = Math.floor(index / 12);
         const month = (index % 12) + 1;
-        options.push({ month, year, label: `${MONTHS_ID[month - 1]} ${year}` });
+        options.push({ month, year, label: monthLabel(month, year, locale) });
     }
     return options;
 }
@@ -74,10 +68,11 @@ function buildMonthOptions(
  * di-fetch ulang; data bulan lama tetap tampil sampai data baru datang.
  */
 const Dashboard = () => {
+    const { t, locale } = useDisplaySettings();
     const now = new Date();
     const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
     const [selectedYear, setSelectedYear] = useState(now.getFullYear());
-    const selectedLabel = `${MONTHS_ID[selectedMonth - 1]} ${selectedYear}`;
+    const selectedLabel = monthLabel(selectedMonth, selectedYear, locale);
 
     const {
         data: summary,
@@ -96,8 +91,8 @@ const Dashboard = () => {
     // Daftar bulan mengikuti bulan transaksi pertama dari summary.
     // Selama summary belum termuat (atau gagal), hanya bulan berjalan.
     const monthOptions = useMemo(
-        () => buildMonthOptions(summary?.first_transaction_month),
-        [summary?.first_transaction_month],
+        () => buildMonthOptions(summary?.first_transaction_month, locale),
+        [summary?.first_transaction_month, locale],
     );
 
     // Tiap ganti bulan, fetch ulang summary bulan itu. `execute` stabil
@@ -129,10 +124,10 @@ const Dashboard = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-bold font-heading text-gray-900 mt-0.5">
-                        Dashboard
+                        {t("dashboard.title")}
                     </h1>
                     <p className="text-xs sm:text-sm font-sans text-gray-500 mt-0.5">
-                        Kelola keuanganmu dengan mudah menggunakan AI
+                        {t("dashboard.subtitle")}
                     </p>
                 </div>
 
@@ -142,7 +137,7 @@ const Dashboard = () => {
                         options={monthOptions.map((option) => option.label)}
                         value={selectedLabel}
                         onChange={handleMonthChange}
-                        label="Pilih bulan"
+                        label={t("dashboard.pickMonth")}
                         buttonLabel={
                             <>
                                 <CalendarDays className="w-4 h-4 text-gray-500" aria-hidden="true" />
@@ -158,7 +153,7 @@ const Dashboard = () => {
                 <div
                     role="status"
                     aria-busy="true"
-                    aria-label="Memuat dashboard"
+                    aria-label={t("dashboard.loading")}
                     className="space-y-4 sm:space-y-6"
                 >
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
@@ -175,10 +170,10 @@ const Dashboard = () => {
                 <EmptyState
                     icon={<TriangleAlert className="h-6 w-6" aria-hidden="true" />}
                     tone="muted"
-                    title="Gagal memuat dashboard"
+                    title={t("dashboard.loadFailed")}
                     subtitle={summaryError}
                     action={{
-                        label: "Coba Lagi",
+                        label: t("common.retry"),
                         onClick: refetchSummary,
                         variant: "secondary",
                     }}
@@ -203,10 +198,10 @@ const Dashboard = () => {
                             tone="primary"
                             title={
                                 summary.income === 0 && summary.expense === 0
-                                    ? `Belum ada transaksi di ${selectedLabel}`
-                                    : `Belum ada pengeluaran di ${selectedLabel}`
+                                    ? t("dashboard.emptyTransactions", { month: selectedLabel })
+                                    : t("dashboard.emptyExpenses", { month: selectedLabel })
                             }
-                            subtitle="Catat pemasukan atau pengeluaran lewat Chat AI, ringkasannya muncul di sini."
+                            subtitle={t("dashboard.emptySubtitle")}
                         />
                     )}
 
@@ -216,7 +211,7 @@ const Dashboard = () => {
                     ) : walletsLoading ? (
                         <div
                             role="status"
-                            aria-label="Memuat wallet"
+                            aria-label={t("dashboard.loadingWallets")}
                             className="h-32 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white"
                         />
                     ) : null}

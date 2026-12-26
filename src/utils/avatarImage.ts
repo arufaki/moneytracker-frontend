@@ -1,3 +1,5 @@
+import { translate } from "../i18n/dictionary";
+
 /**
  * Siapkan foto profil sebelum upload: crop persegi dari tengah,
  * kecilkan ke maks 512x512, lalu encode JPEG. Hasilnya kecil
@@ -50,23 +52,23 @@ async function decodeImage(file: File): Promise<DecodedImage> {
     } catch {
         URL.revokeObjectURL(objectUrl);
         throw new Error(
-            "Foto tidak bisa dibaca browser ini. Coba foto JPG atau PNG lain.",
+            translate("avatar.unreadable"),
         );
     }
 }
 
 export async function prepareAvatarFile(file: File): Promise<File> {
     if (!file.type.startsWith("image/")) {
-        throw new Error("File yang dipilih bukan gambar. Pilih foto JPG atau PNG.");
+        throw new Error(translate("avatar.notImage"));
     }
     if (file.size > MAX_AVATAR_SOURCE_BYTES) {
-        throw new Error("Ukuran foto terlalu besar (maksimal 15 MB). Pilih foto lain.");
+        throw new Error(translate("avatar.tooLarge"));
     }
 
     const decoded = await decodeImage(file);
     try {
         if (decoded.width === 0 || decoded.height === 0) {
-            throw new Error("Foto tidak bisa dibaca browser ini. Coba foto lain.");
+            throw new Error(translate("avatar.unreadableShort"));
         }
         const side = Math.min(decoded.width, decoded.height);
         const target = Math.min(MAX_AVATAR_SIZE, side);
@@ -75,7 +77,7 @@ export async function prepareAvatarFile(file: File): Promise<File> {
         canvas.height = target;
         const context = canvas.getContext("2d");
         if (!context) {
-            throw new Error("Browser tidak bisa memproses foto. Coba lagi.");
+            throw new Error(translate("avatar.processUnsupported"));
         }
         // Latar putih: PNG transparan tidak jadi hitam saat di-encode JPEG.
         context.fillStyle = "#ffffff";
@@ -96,7 +98,7 @@ export async function prepareAvatarFile(file: File): Promise<File> {
             canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY);
         });
         if (!blob) {
-            throw new Error("Foto gagal diproses. Coba foto lain.");
+            throw new Error(translate("avatar.processFailed"));
         }
         return new File([blob], "avatar.jpg", { type: "image/jpeg" });
     } finally {

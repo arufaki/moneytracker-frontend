@@ -12,6 +12,7 @@
  * effect) supaya effect mount tidak memanggil `setState` sinkron
  * (aturan `react-hooks/set-state-in-effect`).
  */
+import { translate } from "../i18n/dictionary";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { queryCache } from "../lib/api/queryCache";
 import { useRealtimeRefresh } from "./useRealtimeRefresh";
@@ -83,7 +84,7 @@ export function useApi<T>(
                     setError(
                         err instanceof Error
                             ? err.message
-                            : "Terjadi kesalahan.",
+                            : translate("error.generic"),
                     );
                 })
                 .finally(() => {

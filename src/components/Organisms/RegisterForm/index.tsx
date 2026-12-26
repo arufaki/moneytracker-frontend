@@ -8,10 +8,12 @@ import { usePasswordVisibility } from "../../../hooks/usePasswordVisibility";
 import { authApi } from "../../../lib/api/services";
 import { mapAuthError } from "../../../lib/api/authErrors";
 import { EMAIL_PATTERN } from "../../../utils/validation";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 type FieldErrors = Partial<Record<"email" | "name" | "password", string>>;
 
 export default function RegisterForm() {
+    const { t } = useDisplaySettings();
     const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [name, setName] = useState("");
@@ -25,19 +27,19 @@ export default function RegisterForm() {
         const next: FieldErrors = {};
 
         if (!email.trim()) {
-            next.email = "Email wajib diisi.";
+            next.email = t("auth.emailRequired");
         } else if (!EMAIL_PATTERN.test(email.trim())) {
-            next.email = "Format email tidak valid.";
+            next.email = t("auth.emailInvalid");
         }
 
         if (!name.trim()) {
-            next.name = "Nama lengkap wajib diisi.";
+            next.name = t("auth.nameRequired");
         }
 
         if (!password) {
-            next.password = "Password wajib diisi.";
+            next.password = t("auth.passwordRequired");
         } else if (password.length < 8) {
-            next.password = "Password minimal 8 karakter.";
+            next.password = t("auth.passwordMin");
         }
 
         return next;
@@ -83,8 +85,8 @@ export default function RegisterForm() {
 
                 {/* Heading */}
                 <div className="text-center mb-8 space-y-1.5">
-                    <h2 className="text-2xl sm:text-[26px] font-bold text-slate-900">Buat akun baru</h2>
-                    <p className="text-xs sm:text-sm text-slate-500">Daftar untuk mulai mengelola keuanganmu</p>
+                    <h2 className="text-2xl sm:text-[26px] font-bold text-slate-900">{t("auth.createAccount")}</h2>
+                    <p className="text-xs sm:text-sm text-slate-500">{t("auth.registerSubtitle")}</p>
                 </div>
 
                 {/* Error Alert */}
@@ -104,7 +106,7 @@ export default function RegisterForm() {
                             setEmail(value);
                             clearFieldError("email");
                         }}
-                        placeholder="nama@email.com"
+                        placeholder={t("auth.emailPlaceholder")}
                         autoComplete="email"
                         icon={<Mail size={18} strokeWidth={1.8} />}
                         error={errors.email}
@@ -112,14 +114,14 @@ export default function RegisterForm() {
 
                     <AuthField
                         id="register-name"
-                        label="Nama Lengkap"
+                        label={t("profile.fullName")}
                         type="text"
                         value={name}
                         onChange={(value) => {
                             setName(value);
                             clearFieldError("name");
                         }}
-                        placeholder="Budi Santoso"
+                        placeholder={t("auth.namePlaceholder")}
                         autoComplete="name"
                         icon={<User size={18} strokeWidth={1.8} />}
                         error={errors.name}
@@ -133,7 +135,7 @@ export default function RegisterForm() {
                             setPassword(value);
                             clearFieldError("password");
                         }}
-                        placeholder="Minimal 8 karakter"
+                        placeholder={t("auth.passwordMinPlaceholder")}
                         autoComplete="new-password"
                         error={errors.password}
                         showPassword={showPassword}
@@ -146,16 +148,16 @@ export default function RegisterForm() {
                         disabled={isLoading}
                         className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-primary text-white rounded-xl text-sm font-semibold shadow-md shadow-primary/25 hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                        <span>{isLoading ? "Memproses..." : "Daftar"}</span>
+                        <span>{isLoading ? t("auth.processing") : t("auth.register")}</span>
                         {!isLoading && <ArrowRight size={16} strokeWidth={2.2} />}
                     </button>
                 </form>
 
                 {/* Login link */}
                 <div className="mt-8 text-center text-xs sm:text-sm text-slate-500">
-                    Sudah punya akun?{" "}
+                    {t("auth.haveAccount")}{" "}
                     <Link to="/login" className="font-semibold text-primary hover:underline hover:opacity-90">
-                        Masuk
+                        {t("auth.signIn")}
                     </Link>
                 </div>
             </div>

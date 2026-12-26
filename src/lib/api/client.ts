@@ -20,6 +20,7 @@
  */
 import type { AuthTokens } from "./types";
 import { getAccessToken, setTokens, clearTokens } from "./tokenStore";
+import { translate } from "../../i18n/dictionary";
 
 export class ApiError extends Error {
     readonly status?: number;
@@ -118,7 +119,7 @@ async function refreshAccessToken(): Promise<AuthTokens> {
             // Refresh token sudah tidak berlaku: bersihkan sesi lokal.
             if (response.status === 401) clearTokens();
             throw new ApiError(
-                extractErrorMessage(data, "Sesi sudah berakhir. Silakan login kembali."),
+                extractErrorMessage(data, translate("error.sessionEnded")),
                 { status: response.status, code: "UNAUTHORIZED" },
             );
         }
@@ -200,7 +201,7 @@ async function requestWithRetry<T>(
                 throw new ApiError(
                     extractErrorMessage(
                         data,
-                        "Terlalu banyak permintaan. Coba lagi sebentar lagi.",
+                        translate("error.rateLimited"),
                     ),
                     { status: 429, code: "RATE_LIMITED" },
                 );
@@ -208,7 +209,7 @@ async function requestWithRetry<T>(
             throw new ApiError(
                 extractErrorMessage(
                     data,
-                    `Permintaan gagal (HTTP ${response.status}).`,
+                    translate("error.requestFailed", { status: String(response.status) }),
                 ),
                 { status: response.status, code: "API_ERROR" },
             );
@@ -220,12 +221,12 @@ async function requestWithRetry<T>(
             // Abort dari pemanggil diteruskan apa adanya (bukan error client).
             if (options.signal?.aborted) throw error;
             throw new ApiError(
-                "Permintaan ke server kehabisan waktu. Periksa koneksi lalu coba lagi.",
+                translate("error.timeout"),
                 { code: "TIMEOUT" },
             );
         }
         throw new ApiError(
-            "Tidak bisa terhubung ke server. Periksa koneksi internet lalu coba lagi.",
+            translate("error.network"),
             { code: "NETWORK_ERROR" },
         );
     } finally {
@@ -244,7 +245,7 @@ export async function request<T>(
 ): Promise<T> {
     if (!getApiBaseUrl()) {
         throw new ApiError(
-            "VITE_API_URL belum diisi. Tambahkan VITE_API_URL di file .env (lihat .env.example).",
+            translate("error.missingBaseUrl"),
             { code: "MISSING_BASE_URL" },
         );
     }

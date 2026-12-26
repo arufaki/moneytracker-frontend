@@ -4,11 +4,13 @@ import logoSvg from "../../../assets/icons/logo.svg";
 import NavItem from "../../Molecules/NavItem";
 import { NAV_LINKS } from "../../../constants/navigation";
 import { useAuth } from "../../../hooks/useAuth";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 const Sidebar = () => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const { logout } = useAuth();
+    const { t } = useDisplaySettings();
     const activeIndex = NAV_LINKS.findIndex((link) =>
         link.to === "/" ? pathname === "/" : pathname.startsWith(link.to),
     );
@@ -21,7 +23,7 @@ const Sidebar = () => {
                 </div>
 
                 {/* Nav Links */}
-                <nav aria-label="Navigasi utama" className="relative flex flex-col items-center gap-2 w-full">
+                <nav aria-label={t("nav.main")} className="relative flex flex-col items-center gap-2 w-full">
                     {/* Indikator aktif meluncur vertikal mengikuti halaman:
                         item 44px + gap 8px per langkah, transform saja. */}
                     {activeIndex >= 0 && (
@@ -37,7 +39,7 @@ const Sidebar = () => {
                         <NavItem
                             key={link.to}
                             to={link.to}
-                            label={link.label}
+                            label={t(link.labelKey)}
                             icon={link.icon}
                             disabled={link.disabled}
                         />
@@ -48,8 +50,8 @@ const Sidebar = () => {
             {/* Logout */}
             <button
                 type="button"
-                title="Logout"
-                aria-label="Logout"
+                title={t("nav.logout")}
+                aria-label={t("nav.logout")}
                 onClick={async () => {
                     await logout();
                     navigate("/login", { replace: true });
@@ -58,7 +60,7 @@ const Sidebar = () => {
             >
                 <LogOut size={22} color="var(--color-base-bg)" strokeWidth={1.8} className="transition-transform duration-200 group-hover:scale-110" />
                 <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 z-50">
-                    Logout
+                    {t("nav.logout")}
                 </span>
             </button>
         </aside>

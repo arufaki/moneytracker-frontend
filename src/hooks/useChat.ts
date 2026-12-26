@@ -4,6 +4,7 @@ import { queryCache } from "../lib/api/queryCache";
 import { chatApi } from "../lib/api/services";
 import type { ChatHistoryMessage } from "../lib/api/types";
 import type { ChatMessageItem } from "../types/chat";
+import { currentLocale, translate } from "../i18n/dictionary";
 
 /** Hitung mundur rate limit: jendela backend 1 menit, tanpa header Retry-After. */
 const RATE_LIMIT_COUNTDOWN_SECONDS = 60;
@@ -25,25 +26,27 @@ function buildHistory(messages: ChatMessageItem[]): ChatHistoryMessage[] {
 }
 
 function timeNow(): string {
-    const now = new Date();
-    return `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+    return new Date().toLocaleTimeString(currentLocale(), {
+        hour: "2-digit",
+        minute: "2-digit",
+    });
 }
 
 /** Terjemahkan error API ke bahasa yang dimengerti user. */
 function mapChatError(error: unknown): string {
     if (error instanceof ApiError) {
         if (error.message === "insufficient balance") {
-            return "Saldo wallet tidak cukup untuk transaksi ini. Coba jumlah yang lebih kecil atau tambah saldo dulu.";
+            return translate("chat.insufficientBalance");
         }
         if (error.message === "request body too large") {
-            return "Pesan terlalu panjang. Maksimal 500 karakter.";
+            return translate("chat.tooLong");
         }
         if (error.code === "RATE_LIMITED") {
-            return "Terlalu banyak pesan. Coba lagi.";
+            return translate("chat.tooMany");
         }
         return error.message;
     }
-    return "Terjadi kesalahan. Coba lagi sebentar lagi.";
+    return translate("common.genericError");
 }
 
 export function useChat() {

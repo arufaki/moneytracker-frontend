@@ -13,6 +13,8 @@ import { useDialog } from "../../../hooks/useDialog";
 import { usePresence } from "../../../hooks/usePresence";
 import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
 import InstallAppControl from "../../Molecules/InstallAppControl";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
+import type { TranslationKey } from "../../../i18n/dictionary";
 
 interface HelpDialogProps {
     open: boolean;
@@ -22,9 +24,9 @@ interface HelpDialogProps {
 }
 
 interface HelpSection {
-    title: string;
+    titleKey: TranslationKey;
     icon: LucideIcon;
-    description: string;
+    descriptionKey: TranslationKey;
     examples: string[];
 }
 
@@ -36,17 +38,15 @@ interface HelpSection {
  */
 const HELP_SECTIONS: HelpSection[] = [
     {
-        title: "Catat transaksi",
+        titleKey: "help.recordTitle",
         icon: ReceiptText,
-        description:
-            "Ceritakan pemasukan atau pengeluaranmu, AI mencatatnya ke wallet yang kamu sebut.",
+        descriptionKey: "help.recordDesc",
         examples: ["Beli mie ayam 15rb dari GoPay", "Gaji masuk 5jt ke BCA"],
     },
     {
-        title: "Tanya keuangan",
+        titleKey: "help.askTitle",
         icon: MessageCircleQuestion,
-        description:
-            "Tanya saldo atau pengeluaranmu, AI menjawab dari data yang sudah tercatat.",
+        descriptionKey: "help.askDesc",
         examples: [
             "Saldo GoPay berapa?",
             "Pengeluaran bulan ini berapa?",
@@ -56,26 +56,24 @@ const HELP_SECTIONS: HelpSection[] = [
         ],
     },
     {
-        title: "Atur wallet",
+        titleKey: "help.walletTitle",
         icon: Wallet,
-        description: "Buat wallet baru atau ubah saldo wallet lewat chat.",
+        descriptionKey: "help.walletDesc",
         examples: [
             "Buat wallet Dana saldo 100rb",
             "Update saldo GoPay jadi 500rb",
         ],
     },
     {
-        title: "History",
+        titleKey: "history.title",
         icon: History,
-        description:
-            "Lihat semua transaksi di halaman History, atau tanya transaksi terakhirmu lewat chat.",
+        descriptionKey: "help.historyDesc",
         examples: ["Transaksi terakhirku apa aja?"],
     },
     {
-        title: "Batalkan transaksi",
+        titleKey: "help.cancelTitle",
         icon: Undo2,
-        description:
-            "Salah catat? Minta AI membatalkan transaksi terakhir, saldo wallet kembali seperti sebelumnya.",
+        descriptionKey: "help.cancelDesc",
         examples: ["Batalkan transaksi terakhir"],
     },
 ];
@@ -88,6 +86,7 @@ const HELP_SECTIONS: HelpSection[] = [
  * tidak pernah mengirim otomatis.
  */
 const HelpDialog = ({ open, onClose, onSelectExample }: HelpDialogProps) => {
+    const { t } = useDisplaySettings();
     const panelRef = useRef<HTMLDivElement>(null);
     useDialog({ open, onClose, containerRef: panelRef });
     const { rendered, isClosing } = usePresence(open);
@@ -100,7 +99,7 @@ const HelpDialog = ({ open, onClose, onSelectExample }: HelpDialogProps) => {
                 type="button"
                 tabIndex={-1}
                 data-press="none"
-                aria-label="Tutup dialog bantuan"
+                aria-label={t("help.close")}
                 onClick={onClose}
                 className={dialogOverlayClass(isClosing)}
             />
@@ -117,19 +116,17 @@ const HelpDialog = ({ open, onClose, onSelectExample }: HelpDialogProps) => {
                             id="help-dialog-title"
                             className="font-heading text-lg font-bold text-gray-900"
                         >
-                            Bantuan
+                            {t("common.help")}
                         </h2>
                         <p className="mt-0.5 text-sm leading-relaxed text-slate-500">
-                            Contoh perintah yang bisa kamu pakai di Chat AI.
-                            Klik contoh untuk mengisi chat, lalu periksa dulu
-                            sebelum mengirim.
+                            {t("help.subtitle")}
                         </p>
                     </div>
                     <button
                         type="button"
                         data-dialog-initial-focus
                         onClick={onClose}
-                        aria-label="Tutup dialog bantuan"
+                        aria-label={t("help.close")}
                         className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
@@ -140,7 +137,7 @@ const HelpDialog = ({ open, onClose, onSelectExample }: HelpDialogProps) => {
                     {HELP_SECTIONS.map((section) => {
                         const Icon = section.icon;
                         return (
-                            <section key={section.title}>
+                            <section key={section.titleKey}>
                                 <h3 className="flex items-center gap-2.5 font-heading text-sm font-bold text-gray-900">
                                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                                         <Icon
@@ -148,10 +145,10 @@ const HelpDialog = ({ open, onClose, onSelectExample }: HelpDialogProps) => {
                                             aria-hidden="true"
                                         />
                                     </span>
-                                    {section.title}
+                                    {t(section.titleKey)}
                                 </h3>
                                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                                    {section.description}
+                                    {t(section.descriptionKey)}
                                 </p>
                                 <div className="mt-2.5 flex flex-wrap gap-2">
                                     {section.examples.map((example) => (
@@ -179,7 +176,7 @@ const HelpDialog = ({ open, onClose, onSelectExample }: HelpDialogProps) => {
                                     aria-hidden="true"
                                 />
                             </span>
-                            Aplikasi di layar utama
+                            {t("help.homeScreenApp")}
                         </h3>
                         <div className="mt-2.5">
                             <InstallAppControl />

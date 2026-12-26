@@ -1,3 +1,4 @@
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 interface CategoriesSummaryProps {
@@ -9,6 +10,7 @@ const CategoriesSummary = ({
   expenseCount,
   incomeCount,
 }: CategoriesSummaryProps) => {
+  const { t } = useDisplaySettings();
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {/* Expense Summary Card */}
@@ -18,16 +20,16 @@ const CategoriesSummary = ({
         </div>
         <div className="min-w-0">
           <span className="text-xs font-medium text-gray-500 block">
-            Kategori Pengeluaran
+            {t("categories.expenseCategories")}
           </span>
           <div className="text-2xl sm:text-3xl font-bold font-heading text-gray-900 mt-0.5">
             {expenseCount}{" "}
             <span className="text-sm sm:text-base font-normal text-gray-500">
-              kategori
+              {t("categories.unit")}
             </span>
           </div>
           <span className="text-xs text-gray-400 block mt-1">
-            Untuk mencatat semua pengeluaranmu
+            {t("categories.expenseHint")}
           </span>
         </div>
       </div>
@@ -39,16 +41,16 @@ const CategoriesSummary = ({
         </div>
         <div className="min-w-0">
           <span className="text-xs font-medium text-gray-500 block">
-            Kategori Pemasukan
+            {t("categories.incomeCategories")}
           </span>
           <div className="text-2xl sm:text-3xl font-bold font-heading text-gray-900 mt-0.5">
             {incomeCount}{" "}
             <span className="text-sm sm:text-base font-normal text-gray-500">
-              kategori
+              {t("categories.unit")}
             </span>
           </div>
           <span className="text-xs text-gray-400 block mt-1">
-            Untuk mencatat semua pemasukanmu
+            {t("categories.incomeHint")}
           </span>
         </div>
       </div>

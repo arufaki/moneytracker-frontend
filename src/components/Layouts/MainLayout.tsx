@@ -6,6 +6,7 @@ import MobileNav from "../Organisms/MobileNav";
 import ChatSidebar from "../Organisms/ChatSidebar";
 import HelpDialog from "../Organisms/HelpDialog";
 import ChatBubbleButton from "../Molecules/ChatBubbleButton";
+import { useDisplaySettings } from "../../hooks/useDisplaySettings";
 
 const MainLayout = () => {
     // Chat terbuka secara default di desktop, tertutup di layar kecil
@@ -14,6 +15,7 @@ const MainLayout = () => {
     const [isHelpOpen, setIsHelpOpen] = useState(false);
     const [chatPrefill, setChatPrefill] = useState({ text: "", nonce: 0 });
     const location = useLocation();
+    const { t } = useDisplaySettings();
     const mainRef = useRef<HTMLElement>(null);
 
     // Halaman baru mulai dari atas, bukan meneruskan posisi scroll
@@ -77,8 +79,8 @@ const MainLayout = () => {
                     <button
                         type="button"
                         onClick={() => setIsHelpOpen(true)}
-                        title="Bantuan"
-                        aria-label="Buka bantuan"
+                        title={t("common.help")}
+                        aria-label={t("common.openHelp")}
                         className="fixed right-[22px] bottom-[164px] z-50 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-primary shadow-lg transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-primary/10 motion-safe:animate-dialog-pop-in sm:right-[30px] min-[721px]:bottom-[92px]"
                     >
                         <CircleHelp size={22} aria-hidden="true" />

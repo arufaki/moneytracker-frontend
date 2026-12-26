@@ -4,6 +4,7 @@ import ChatMessage from "../../Molecules/ChatMessage";
 import { useChat } from "../../../hooks/useChat";
 import { useEscapeKey } from "../../../hooks/useEscapeKey";
 import type { ChatMessageItem } from "../../../types/chat";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface ChatSidebarProps {
     isOpen: boolean;
@@ -21,11 +22,9 @@ const EXAMPLE_PROMPTS = [
     "Transaksi terakhirku apa aja?",
 ];
 
-/** Sapaan pembuka AI saat chat pertama kali dibuka, hanya tampilan state kosong, bukan pesan sungguhan. */
-const GREETING_TEXT =
-    "Halo, saya Money Tracker AI, asisten pencatat keuanganmu. Ceritakan transaksimu dengan bahasa sehari-hari, atau kirim /help untuk melihat panduan lengkapnya.";
 
 const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, prefill }) => {
+    const { t, locale } = useDisplaySettings();
     const { messages, isTyping, sendMessage, error, rateLimitCountdown, retryLastMessage, clearError } = useChat();
     const [inputValue, setInputValue] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -52,14 +51,14 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
         }
     }, [prefill.nonce, isOpen]);
 
-    const [greetingTimestamp] = useState(() => {
-        const now = new Date();
-        return `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+    const greetingTimestamp = new Date().toLocaleTimeString(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
     });
     const greetingMessage: ChatMessageItem = {
         id: "greeting",
         role: "ai",
-        content: GREETING_TEXT,
+        content: t("chat.greeting"),
         timestamp: greetingTimestamp,
     };
 
@@ -86,7 +85,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
     return (
         <aside
             role="complementary"
-            aria-label="Chat AI"
+            aria-label={t("chat.ariaLabel")}
             aria-hidden={!isOpen}
             inert={!isOpen}
             className={`fixed inset-x-3 top-3 bottom-3 z-40 flex flex-col rounded-xl bg-white shadow-2xl border border-slate-100 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:inset-x-auto lg:right-4 lg:top-4 lg:bottom-4 lg:w-120 ${
@@ -108,8 +107,8 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                         <button
                             type="button"
                             onClick={onOpenHelp}
-                            title="Bantuan"
-                            aria-label="Buka bantuan"
+                            title={t("common.help")}
+                            aria-label={t("common.openHelp")}
                             className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             <CircleHelp size={20} aria-hidden="true" />
@@ -118,8 +117,8 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                         <button
                             type="button"
                             onClick={onClose}
-                            title="Tutup Chat"
-                            aria-label="Tutup Chat"
+                            title={t("chat.close")}
+                            aria-label={t("chat.close")}
                             className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                             <X size={18} aria-hidden="true" />
@@ -128,7 +127,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                 </div>
 
                 {/* Subtitles */}
-                <p className="text-xs leading-relaxed text-slate-500">Catat transaksi, tanya data keuangan, cek history, atau batalkan transaksi.</p>
+                <p className="text-xs leading-relaxed text-slate-500">{t("chat.subtitle")}</p>
             </div>
 
             {/* Chat Body (Messages List) */}
@@ -138,7 +137,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                         <ChatMessage message={greetingMessage} />
                         <div className="flex flex-col items-center gap-3 px-2 pt-1 text-center">
                             <p className="text-xs leading-relaxed text-slate-500">
-                                Atau coba salah satu contoh di bawah ini.
+                                {t("chat.tryExamples")}
                             </p>
                             <div className="flex flex-wrap items-center justify-center gap-2">
                                 {EXAMPLE_PROMPTS.map((prompt) => (
@@ -165,7 +164,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                                     <Sparkles size={16} aria-hidden="true" />
                                 </div>
                                 <div className="rounded-2xl rounded-tl-xs bg-white px-4 py-3.5 shadow-xs border border-slate-100/80">
-                                    <span className="flex items-center gap-1" aria-label="AI sedang mengetik">
+                                    <span className="flex items-center gap-1" aria-label={t("chat.typing")}>
                                         <span className="h-2 w-2 rounded-full bg-slate-400 motion-safe:animate-bounce [animation-delay:0ms]" />
                                         <span className="h-2 w-2 rounded-full bg-slate-400 motion-safe:animate-bounce [animation-delay:150ms]" />
                                         <span className="h-2 w-2 rounded-full bg-slate-400 motion-safe:animate-bounce [animation-delay:300ms]" />
@@ -187,7 +186,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                     <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                     <p className="flex-1 leading-relaxed">
                         {rateLimitCountdown > 0
-                            ? `Terlalu banyak pesan. Coba lagi dalam ${rateLimitCountdown} detik.`
+                            ? t("chat.rateLimited", { seconds: String(rateLimitCountdown) })
                             : error}
                     </p>
                     <button
@@ -196,12 +195,12 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                         disabled={rateLimitCountdown > 0 || isTyping}
                         className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg bg-rose-600 px-3 py-2 font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        Coba lagi
+                        {t("common.tryAgainLower")}
                     </button>
                     <button
                         type="button"
                         onClick={clearError}
-                        aria-label="Tutup pesan"
+                        aria-label={t("common.closeMessage")}
                         className="-my-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600"
                     >
                         <X className="h-4 w-4" aria-hidden="true" />
@@ -221,8 +220,8 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                         type="text"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        placeholder="Tulis pesan atau transaksi..."
-                        aria-label="Tulis pesan atau transaksi"
+                        placeholder={t("chat.placeholder")}
+                        aria-label={t("chat.inputLabel")}
                         maxLength={500}
                         disabled={rateLimitCountdown > 0}
                         className="min-w-0 flex-1 bg-transparent text-base text-slate-800 placeholder-slate-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
@@ -230,7 +229,7 @@ const ChatSidebar: React.FC<ChatSidebarProps> = ({ isOpen, onClose, onOpenHelp, 
                     <button
                         type="submit"
                         disabled={!inputValue.trim() || isTyping || rateLimitCountdown > 0}
-                        aria-label="Kirim pesan"
+                        aria-label={t("chat.send")}
                         className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-primary text-white transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-primary"
                     >
                         <Send size={16} aria-hidden="true" />

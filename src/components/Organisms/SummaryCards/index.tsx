@@ -1,6 +1,6 @@
 import { TrendingUp, Wallet, ArrowUpRight } from "lucide-react";
 import type { MonthlySummary } from "../../../lib/api/types";
-import { formatRupiah } from "../../../utils/format";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 /** Ringkasan API + persen pertumbuhan opsional (API belum menyediakan). */
 type SummaryData = MonthlySummary & {
@@ -14,10 +14,11 @@ interface SummaryCardsProps {
 }
 
 export const SummaryCards = ({ data }: SummaryCardsProps) => {
+    const { t, formatMoney } = useDisplaySettings();
     const cards = [
         {
             key: "income",
-            label: "Total Income",
+            label: t("summary.totalIncome"),
             amount: data.income,
             growth: data.income_growth_percentage,
             icon: TrendingUp,
@@ -27,7 +28,7 @@ export const SummaryCards = ({ data }: SummaryCardsProps) => {
         },
         {
             key: "expense",
-            label: "Total Expense",
+            label: t("summary.totalExpense"),
             amount: data.expense,
             growth: data.expense_growth_percentage,
             icon: TrendingUp,
@@ -37,7 +38,7 @@ export const SummaryCards = ({ data }: SummaryCardsProps) => {
         },
         {
             key: "net_balance",
-            label: "Net Balance",
+            label: t("summary.netBalance"),
             amount: data.net_balance,
             growth: data.net_balance_growth_percentage,
             icon: Wallet,
@@ -59,16 +60,16 @@ export const SummaryCards = ({ data }: SummaryCardsProps) => {
                             </div>
                             <div className="min-w-0">
                                 <span className="text-xs font-medium text-gray-400 block mb-1">{card.label}</span>
-                                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold font-heading text-gray-900">{formatRupiah(card.amount)}</h2>
+                                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold font-heading text-gray-900">{formatMoney(card.amount)}</h2>
                             </div>
                         </div>
                         {card.growth !== undefined ? (
                             <div className={`mt-4 flex items-center text-xs font-semibold ${card.textClass} gap-1`}>
                                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>+{card.growth}% dari bulan lalu</span>
+                                <span>{t("summary.vsLastMonth", { percent: String(card.growth) })}</span>
                             </div>
                         ) : (
-                            <div className="mt-4 text-xs font-medium text-gray-400">Belum ada data bulan lalu</div>
+                            <div className="mt-4 text-xs font-medium text-gray-400">{t("summary.noLastMonth")}</div>
                         )}
                     </div>
                 );

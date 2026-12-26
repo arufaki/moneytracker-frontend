@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useDialog } from "../../../hooks/useDialog";
 import { usePresence } from "../../../hooks/usePresence";
 import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface FormDialogProps {
     open: boolean;
@@ -35,6 +36,7 @@ const FormDialog = ({
     onSubmit,
     children,
 }: FormDialogProps) => {
+    const { t } = useDisplaySettings();
     const panelRef = useRef<HTMLDivElement>(null);
     useDialog({ open, onClose, containerRef: panelRef });
     const { rendered, isClosing } = usePresence(open);
@@ -47,7 +49,7 @@ const FormDialog = ({
                 type="button"
                 tabIndex={-1}
                 data-press="none"
-                aria-label="Tutup dialog"
+                aria-label={t("common.closeDialog")}
                 onClick={onClose}
                 className={dialogOverlayClass(isClosing)}
             />
@@ -69,7 +71,7 @@ const FormDialog = ({
                         type="button"
                         data-dialog-initial-focus
                         onClick={onClose}
-                        aria-label="Tutup dialog"
+                        aria-label={t("common.closeDialog")}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
@@ -85,7 +87,7 @@ const FormDialog = ({
                             onClick={onClose}
                             className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
                         >
-                            Batal
+                            {t("common.cancel")}
                         </button>
                         <button
                             type="submit"

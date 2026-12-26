@@ -13,6 +13,7 @@
  *   (lihat `unwrapProfile`)
  */
 import { getApiBaseUrl, request } from "./client";
+import { translate } from "../../i18n/dictionary";
 import type {
     AuthTokens,
     Category,
@@ -25,6 +26,7 @@ import type {
     LoginInput,
     MessageResponse,
     CancelTransactionResponse,
+    CurrencyRate,
     MonthlySummary,
     Profile,
     RegisterInput,
@@ -243,7 +245,7 @@ function unwrapProfile(raw: unknown): Profile {
         typeof (candidate as Profile).name !== "string" ||
         typeof (candidate as Profile).email !== "string"
     ) {
-        throw new Error("Respons profil dari server tidak dikenali. Coba lagi.");
+        throw new Error(translate("error.profileUnknown"));
     }
     const profile = candidate as Profile;
     return {
@@ -285,6 +287,26 @@ export const profileApi = {
         );
     },
 
+    /** Ubah mata uang tampilan saja; nominal tersimpan tetap Rupiah. */
+    async updateCurrency(currency: string): Promise<Profile> {
+        return unwrapProfile(
+            await request<unknown>("/api/profile", {
+                method: "PATCH",
+                body: { currency },
+            }),
+        );
+    },
+
+    /** Ubah bahasa UI ("id" | "en"). */
+    async updateLanguage(language: string): Promise<Profile> {
+        return unwrapProfile(
+            await request<unknown>("/api/profile", {
+                method: "PATCH",
+                body: { language },
+            }),
+        );
+    },
+
     /**
      * Upload foto profil (multipart, field `file`). File sudah
      * di-crop persegi + dikompres di client (maks 512px JPEG).
@@ -310,6 +332,34 @@ export const profileApi = {
         return unwrapProfile(
             await request<unknown>("/api/profile/avatar", { method: "DELETE" }),
         );
+    },
+};
+
+export const currencyApi = {
+    /**
+     * Kurs IDR -> `to` untuk tampilan. Bentuk respons divalidasi:
+     * rate harus angka positif dan pasangan mata uangnya cocok,
+     * kalau tidak dianggap gagal supaya UI tetap menampilkan IDR
+     * apa adanya, bukan angka konversi yang salah.
+     */
+    async rate(to: string): Promise<CurrencyRate> {
+        const response = await request<DataResponse<CurrencyRate>>(
+            `/api/currency/rate?to=${encodeURIComponent(to)}`,
+        );
+        const data = response?.data;
+        if (
+            !data ||
+            data.from !== "IDR" ||
+            data.to !== to ||
+            typeof data.rate !== "number" ||
+            !Number.isFinite(data.rate) ||
+            data.rate <= 0 ||
+            typeof data.date !== "string" ||
+            typeof data.source !== "string"
+        ) {
+            throw new Error(translate("error.rateUnknown"));
+        }
+        return data;
     },
 };
 

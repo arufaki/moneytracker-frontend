@@ -1,5 +1,5 @@
 import type { TransactionHistoryItem } from "../lib/api/types";
-import { formatRupiah } from "./format";
+
 
 /** Judul transaksi: deskripsi, atau nama kategori bila deskripsi kosong. */
 export function transactionTitle(item: TransactionHistoryItem): string {
@@ -7,17 +7,24 @@ export function transactionTitle(item: TransactionHistoryItem): string {
     return description.length > 0 ? description : item.category_name;
 }
 
-/** Nominal bertanda, mis. "+Rp 5.000.000" atau "-Rp 15.000". */
-export function signedAmountText(item: TransactionHistoryItem): string {
+/** Nominal bertanda memakai formatter mata uang tampilan. */
+export function signedAmountText(
+    item: TransactionHistoryItem,
+    formatMoney: (amountIdr: number) => string,
+): string {
     const sign = item.type === "income" ? "+" : "-";
-    return `${sign}${formatRupiah(item.amount)}`;
+    return `${sign}${formatMoney(item.amount)}`;
 }
 
 /** Tanggal dan jam transaksi format Indonesia, mis. "24 Des 2026, 08.05". */
-export function formatTransactionDate(iso: string): string {
+export function formatTransactionDate(
+    iso: string,
+    locale: string,
+    unavailableText: string,
+): string {
     const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return "Tanggal tidak tersedia";
-    return date.toLocaleString("id-ID", {
+    if (Number.isNaN(date.getTime())) return unavailableText;
+    return date.toLocaleString(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",

@@ -25,6 +25,7 @@ import { ApiError } from "../lib/api/client";
 import { queryCache } from "../lib/api/queryCache";
 import { clearTokens, getAccessToken, setTokens } from "../lib/api/tokenStore";
 import type { AuthTokens } from "../lib/api/types";
+import { translate } from "../i18n/dictionary";
 
 interface AuthState {
     user: AuthUser | null;
@@ -128,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 setAuthState({ user: null, accessToken: null });
                 if (isTransientBootError(error)) {
                     setBootError(
-                        "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi.",
+                        translate("error.network"),
                     );
                 }
             } finally {

@@ -2,7 +2,7 @@ import { Plus, Wallet, Smartphone, CreditCard, Banknote } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { Wallet as ApiWallet } from "../../../lib/api/types";
-import { formatRupiah } from "../../../utils/format";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface WalletOverviewProps {
     wallets: ApiWallet[];
@@ -22,6 +22,7 @@ const WALLET_ICON_MAP: Record<string, WalletConfig> = {
 
 const WalletOverview = ({ wallets }: WalletOverviewProps) => {
     const navigate = useNavigate();
+    const { t, formatMoney } = useDisplaySettings();
 
     const getWalletConfig = (name: string): WalletConfig => {
         const key = name.toLowerCase().trim();
@@ -32,13 +33,13 @@ const WalletOverview = ({ wallets }: WalletOverviewProps) => {
         <div className="space-y-4 bg-white px-4 py-4 sm:px-6 rounded-xl">
             {/* Header Row */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-lg font-bold font-heading text-gray-900">Wallet Overview</h3>
+                <h3 className="text-lg font-bold font-heading text-gray-900">{t("wallets.overview")}</h3>
                 <button
                     onClick={() => navigate("/wallets")}
                     className="flex min-h-11 items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/80 transition-colors cursor-pointer"
                 >
                     <Plus className="w-4 h-4" aria-hidden="true" />
-                    <span>Tambah Wallet</span>
+                    <span>{t("wallets.add")}</span>
                 </button>
             </div>
 
@@ -53,7 +54,7 @@ const WalletOverview = ({ wallets }: WalletOverviewProps) => {
                             key={wallet.id}
                             role="button"
                             tabIndex={0}
-                            aria-label={`Lihat wallet ${wallet.name}`}
+                            aria-label={t("wallets.view", { name: wallet.name })}
                             onClick={() => navigate("/wallets")}
                             onKeyDown={(e) => {
                                 if (e.key === "Enter" || e.key === " ") {
@@ -73,8 +74,8 @@ const WalletOverview = ({ wallets }: WalletOverviewProps) => {
                             {/* Bottom Info */}
                             <div className="mt-4">
                                 <span className="text-xs font-semibold text-gray-500 block mb-0.5">{wallet.name}</span>
-                                <div className="text-lg sm:text-xl font-bold font-heading text-gray-900">{formatRupiah(wallet.balance)}</div>
-                                <span className="text-[11px] font-medium text-gray-400 block mt-0.5">Saldo tersedia</span>
+                                <div className="text-lg sm:text-xl font-bold font-heading text-gray-900">{formatMoney(wallet.balance)}</div>
+                                <span className="text-[11px] font-medium text-gray-400 block mt-0.5">{t("wallets.available")}</span>
                             </div>
                         </div>
                     );

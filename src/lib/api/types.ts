@@ -40,14 +40,35 @@ export interface User {
     updated_at: string;
 }
 
-/** Profil user login dari `/api/profile`. `avatar_url` null bila belum ada foto. */
+/**
+ * Profil user login dari `/api/profile`. `avatar_url` null bila belum
+ * ada foto. `currency` mata uang tampilan (default "IDR"); nominal
+ * tersimpan tetap Rupiah. Opsional supaya respons backend lama
+ * (tanpa field ini) tetap diterima sebagai IDR.
+ */
 export interface Profile {
     id: number;
     name: string;
     email: string;
     avatar_url: string | null;
+    currency?: string;
+    /** Bahasa UI: "id" | "en" (default "id"). */
+    language?: string;
     is_verified: boolean;
     created_at: string;
+}
+
+/**
+ * Kurs tampilan dari `GET /api/currency/rate?to=USD`:
+ * `rate` mengalikan nominal IDR menjadi nominal `to`.
+ */
+export interface CurrencyRate {
+    from: string;
+    to: string;
+    rate: number;
+    /** Tanggal kurs, format "YYYY-MM-DD". */
+    date: string;
+    source: string;
 }
 
 export interface Wallet {

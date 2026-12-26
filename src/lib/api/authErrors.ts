@@ -1,4 +1,5 @@
 import { ApiError } from "./client";
+import { translate } from "../../i18n/dictionary";
 
 /**
  * Terjemahan pesan error auth backend (bahasa Inggris, dari
@@ -15,38 +16,38 @@ export function mapAuthError(error: unknown): string {
             return error.message;
         }
         if (error.code === "RATE_LIMITED") {
-            return "Terlalu banyak percobaan masuk. Tunggu sebentar lalu coba lagi.";
+            return translate("auth.errRateLimited");
         }
         const message = error.message;
         if (message.includes("email is already registered")) {
-            return "Email ini sudah terdaftar. Silakan masuk atau pakai email lain.";
+            return translate("auth.errEmailRegistered");
         }
         if (message.includes("account email is not verified")) {
-            return "Email akun ini belum terverifikasi. Periksa inbox email kamu untuk link verifikasi.";
+            return translate("auth.errEmailUnverified");
         }
         if (message.includes("please login with Google OAuth")) {
-            return "Akun ini dibuat lewat Google. Silakan masuk dengan tombol Google di bawah.";
+            return translate("auth.errGoogleAccount");
         }
         if (message.includes("invalid email or password")) {
-            return "Email atau password salah. Periksa kembali lalu coba lagi.";
+            return translate("auth.errInvalidCredentials");
         }
         if (message.includes("invalid or expired verification token")) {
-            return "Link verifikasi tidak valid atau sudah kedaluwarsa.";
+            return translate("auth.errVerifyInvalid");
         }
         if (message.includes("verification token expired")) {
-            return "Link verifikasi sudah kedaluwarsa dan tidak bisa dipakai lagi.";
+            return translate("auth.errVerifyExpired");
         }
         if (message.includes("invalid or expired login code")) {
-            return "Login Google gagal: kode masuk tidak valid atau sudah kedaluwarsa. Silakan coba masuk lagi.";
+            return translate("auth.googleInvalidCode");
         }
         if (
             message.includes("invalid refresh token") ||
             message.includes("refresh token expired")
         ) {
-            return "Sesi sudah berakhir. Silakan login kembali.";
+            return translate("error.sessionEnded");
         }
-        return "Terjadi kesalahan di server. Silakan coba lagi.";
+        return translate("error.server");
     }
     if (error instanceof Error) return error.message;
-    return "Terjadi kesalahan. Silakan coba lagi.";
+    return translate("error.generic");
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import FormDialog from "../FormDialog";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 export interface CategoryFormData {
     name: string;
@@ -25,6 +26,7 @@ type FieldErrors = Partial<Record<"name", string>>;
  * Backend juga tidak menyimpan deskripsi, jadi field itu dihapus.
  */
 const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps) => {
+    const { t } = useDisplaySettings();
     const [name, setName] = useState("");
     const [type, setType] = useState<"expense" | "income">("expense");
     const [errors, setErrors] = useState<FieldErrors>({});
@@ -50,7 +52,7 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
         if (isSubmitting) return;
         const next: FieldErrors = {};
         if (!name.trim()) {
-            next.name = "Nama kategori wajib diisi.";
+            next.name = t("categoryForm.nameRequired");
         }
         setErrors(next);
         if (Object.keys(next).length > 0) return;
@@ -63,7 +65,7 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
                 setSubmitError(
                     err instanceof Error
                         ? err.message
-                        : "Gagal menambah kategori. Coba lagi.",
+                        : t("categoryForm.failed"),
                 );
             })
             .finally(() => setIsSubmitting(false));
@@ -73,9 +75,9 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
         <FormDialog
             open={open}
             titleId="category-dialog-title"
-            title="Tambah Kategori"
-            subtitle="Kategori baru langsung tersimpan di akunmu."
-            submitLabel={isSubmitting ? "Menyimpan..." : "Tambah Kategori"}
+            title={t("categories.add")}
+            subtitle={t("categoryForm.subtitle")}
+            submitLabel={isSubmitting ? t("common.saving") : t("categories.add")}
             onClose={onClose}
             onSubmit={handleSubmit}
         >
@@ -87,7 +89,7 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
 
             <div className="space-y-1.5">
                 <label htmlFor="category-name" className="block text-xs sm:text-sm font-medium text-slate-700">
-                    Nama Kategori
+                    {t("categoryForm.name")}
                 </label>
                 <input
                     id="category-name"
@@ -97,7 +99,7 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
                         setName(e.target.value);
                         if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                     }}
-                    placeholder="Contoh: Makanan"
+                    placeholder={t("categoryForm.namePlaceholder")}
                     autoComplete="off"
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? "category-name-error" : undefined}
@@ -111,7 +113,7 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
             </div>
 
             <fieldset>
-                <legend className="block text-xs sm:text-sm font-medium text-slate-700">Tipe Kategori</legend>
+                <legend className="block text-xs sm:text-sm font-medium text-slate-700">{t("categoryForm.type")}</legend>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                     <label
                         htmlFor="category-type-expense"
@@ -130,7 +132,7 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
                             onChange={() => setType("expense")}
                             className="h-4 w-4 accent-danger cursor-pointer"
                         />
-                        Pengeluaran
+                        {t("common.expense")}
                     </label>
                     <label
                         htmlFor="category-type-income"
@@ -149,7 +151,7 @@ const CategoryFormDialog = ({ open, onClose, onSubmit }: CategoryFormDialogProps
                             onChange={() => setType("income")}
                             className="h-4 w-4 accent-secondary cursor-pointer"
                         />
-                        Pemasukan
+                        {t("common.income")}
                     </label>
                 </div>
             </fieldset>

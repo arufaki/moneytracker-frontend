@@ -12,15 +12,17 @@
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { LoaderCircle, TriangleAlert } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { useDisplaySettings } from "../../hooks/useDisplaySettings";
 import EmptyState from "../Molecules/EmptyState";
 
 export default function ProtectedRoute() {
     const { isAuthenticated, isLoading, bootError, retryBoot } = useAuth();
     const location = useLocation();
+    const { t } = useDisplaySettings();
 
     if (isLoading) {
         return (
-            <div role="status" aria-label="Memuat halaman" className="flex min-h-screen items-center justify-center">
+            <div role="status" aria-label={t("common.loadingPage")} className="flex min-h-screen items-center justify-center">
                 <LoaderCircle className="h-8 w-8 motion-safe:animate-spin text-primary" aria-hidden="true" />
             </div>
         );
@@ -33,14 +35,14 @@ export default function ProtectedRoute() {
                     <EmptyState
                         icon={<TriangleAlert className="h-6 w-6" aria-hidden="true" />}
                         tone="muted"
-                        title="Tidak bisa memulihkan sesi"
+                        title={t("auth.sessionRestoreFailed")}
                         subtitle={bootError}
-                        action={{ label: "Coba lagi", onClick: retryBoot, variant: "primary" }}
+                        action={{ label: t("common.tryAgainLower"), onClick: retryBoot, variant: "primary" }}
                     />
                     <p className="mt-3 text-center text-xs text-gray-500">
-                        Masih bermasalah?{" "}
+                        {t("auth.stillProblem")}{" "}
                         <Link to="/login" className="font-medium text-primary hover:underline">
-                            Masuk ulang
+                            {t("auth.signInAgain")}
                         </Link>
                     </p>
                 </div>

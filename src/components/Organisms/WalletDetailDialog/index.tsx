@@ -6,7 +6,7 @@ import { usePresence } from "../../../hooks/usePresence";
 import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
 import { walletsApi } from "../../../lib/api/services";
 import type { Wallet } from "../../../lib/api/types";
-import { formatRupiah } from "../../../utils/format";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface WalletDetailDialogProps {
     walletId: number;
@@ -14,8 +14,8 @@ interface WalletDetailDialogProps {
     onClose: () => void;
 }
 
-function formatDateTime(iso: string): string {
-    return new Date(iso).toLocaleString("id-ID", {
+function formatDateTime(iso: string, locale: string): string {
+    return new Date(iso).toLocaleString(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -30,6 +30,7 @@ function formatDateTime(iso: string): string {
  * tutup + Escape), tapi tanpa <form> karena ini tampilan baca saja.
  */
 const WalletDetailDialog = ({ walletId, open, onClose }: WalletDetailDialogProps) => {
+    const { t, formatMoney, locale } = useDisplaySettings();
     const panelRef = useRef<HTMLDivElement>(null);
     useDialog({ open, onClose, containerRef: panelRef });
     const { rendered, isClosing } = usePresence(open);
@@ -54,7 +55,7 @@ const WalletDetailDialog = ({ walletId, open, onClose }: WalletDetailDialogProps
                 type="button"
                 tabIndex={-1}
                 data-press="none"
-                aria-label="Tutup dialog"
+                aria-label={t("common.closeDialog")}
                 onClick={onClose}
                 className={dialogOverlayClass(isClosing)}
             />
@@ -68,17 +69,17 @@ const WalletDetailDialog = ({ walletId, open, onClose }: WalletDetailDialogProps
                 <div className="flex items-start justify-between gap-4">
                     <div>
                         <h2 id="wallet-detail-title" className="text-lg font-bold font-heading text-gray-900">
-                            Detail Wallet
+                            {t("walletDetail.title")}
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-500">
-                            Informasi wallet dari server.
+                            {t("walletDetail.subtitle")}
                         </p>
                     </div>
                     <button
                         type="button"
                         data-dialog-initial-focus
                         onClick={onClose}
-                        aria-label="Tutup dialog"
+                        aria-label={t("common.closeDialog")}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
@@ -87,7 +88,7 @@ const WalletDetailDialog = ({ walletId, open, onClose }: WalletDetailDialogProps
 
                 <div className="mt-5">
                     {isLoading && wallet === null ? (
-                        <div role="status" aria-busy="true" aria-label="Memuat detail wallet" className="space-y-3">
+                        <div role="status" aria-busy="true" aria-label={t("walletDetail.loading")} className="space-y-3">
                             <div className="h-5 w-2/3 motion-safe:animate-pulse rounded bg-slate-100" />
                             <div className="h-8 w-1/2 motion-safe:animate-pulse rounded bg-slate-100" />
                             <div className="h-4 w-full motion-safe:animate-pulse rounded bg-slate-100" />
@@ -104,28 +105,28 @@ const WalletDetailDialog = ({ walletId, open, onClose }: WalletDetailDialogProps
                                 onClick={execute}
                                 className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
                             >
-                                Coba Lagi
+                                {t("common.retry")}
                             </button>
                         </div>
                     ) : wallet !== null ? (
                         <dl className="space-y-3 text-sm">
                             <div className="flex items-center justify-between gap-4">
-                                <dt className="text-slate-500">Nama</dt>
+                                <dt className="text-slate-500">{t("walletDetail.name")}</dt>
                                 <dd className="font-semibold text-gray-900">{wallet.name}</dd>
                             </div>
                             <div className="flex items-center justify-between gap-4">
-                                <dt className="text-slate-500">Saldo</dt>
+                                <dt className="text-slate-500">{t("walletDetail.balance")}</dt>
                                 <dd className="font-bold font-heading text-gray-900">
-                                    {formatRupiah(wallet.balance)}
+                                    {formatMoney(wallet.balance)}
                                 </dd>
                             </div>
                             <div className="flex items-center justify-between gap-4">
-                                <dt className="text-slate-500">Dibuat</dt>
-                                <dd className="text-gray-900">{formatDateTime(wallet.created_at)}</dd>
+                                <dt className="text-slate-500">{t("walletDetail.created")}</dt>
+                                <dd className="text-gray-900">{formatDateTime(wallet.created_at, locale)}</dd>
                             </div>
                             <div className="flex items-center justify-between gap-4">
-                                <dt className="text-slate-500">Terakhir diubah</dt>
-                                <dd className="text-gray-900">{formatDateTime(wallet.updated_at)}</dd>
+                                <dt className="text-slate-500">{t("walletDetail.updated")}</dt>
+                                <dd className="text-gray-900">{formatDateTime(wallet.updated_at, locale)}</dd>
                             </div>
                         </dl>
                     ) : null}
@@ -137,7 +138,7 @@ const WalletDetailDialog = ({ walletId, open, onClose }: WalletDetailDialogProps
                         onClick={onClose}
                         className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
                     >
-                        Tutup
+                        {t("common.close")}
                     </button>
                 </div>
             </div>

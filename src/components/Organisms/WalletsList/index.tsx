@@ -5,6 +5,7 @@ import WalletCard from "../../Molecules/WalletCard";
 import SearchInput from "../../Molecules/SearchInput";
 import EmptyState from "../../Molecules/EmptyState";
 import { useListFilter } from "../../../hooks/useListFilter";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface WalletsListProps {
     wallets: ApiWallet[];
@@ -13,6 +14,7 @@ interface WalletsListProps {
 }
 
 const WalletsList = ({ wallets, onAddWallet, onSelect }: WalletsListProps) => {
+    const { t } = useDisplaySettings();
     const getSearchText = useCallback((wallet: ApiWallet) => wallet.name, []);
     const {
         searchQuery,
@@ -24,12 +26,12 @@ const WalletsList = ({ wallets, onAddWallet, onSelect }: WalletsListProps) => {
     return (
         <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 className="text-lg font-bold font-heading text-gray-900">Daftar Wallet</h2>
+                <h2 className="text-lg font-bold font-heading text-gray-900">{t("wallets.list")}</h2>
                 <SearchInput
                     value={searchQuery}
                     onChange={setSearchQuery}
-                    placeholder="Cari wallet..."
-                    ariaLabel="Cari wallet"
+                    placeholder={t("wallets.searchPlaceholder")}
+                    ariaLabel={t("wallets.searchLabel")}
                 />
             </div>
 
@@ -37,11 +39,11 @@ const WalletsList = ({ wallets, onAddWallet, onSelect }: WalletsListProps) => {
                 <EmptyState
                     icon={<Wallet className="h-6 w-6" aria-hidden="true" />}
                     tone="primary"
-                    title="Belum ada wallet"
-                    subtitle="Tambah wallet pertamamu untuk mulai mencatat saldo."
+                    title={t("wallets.emptyTitle")}
+                    subtitle={t("wallets.emptySubtitle")}
                     action={
                         onAddWallet
-                            ? { label: "Tambah Wallet", onClick: onAddWallet, variant: "primary" }
+                            ? { label: t("wallets.add"), onClick: onAddWallet, variant: "primary" }
                             : null
                     }
                 />
@@ -49,13 +51,9 @@ const WalletsList = ({ wallets, onAddWallet, onSelect }: WalletsListProps) => {
                 <EmptyState
                     icon={<SearchX className="h-6 w-6" aria-hidden="true" />}
                     tone="muted"
-                    title="Tidak ada wallet yang cocok"
-                    subtitle={
-                        <>
-                            Coba kata kunci lain untuk pencarian &ldquo;{searchQuery.trim()}&rdquo;.
-                        </>
-                    }
-                    action={{ label: "Reset Pencarian", onClick: resetSearch, variant: "secondary" }}
+                    title={t("wallets.noMatch")}
+                    subtitle={t("wallets.noMatchSubtitle", { query: searchQuery.trim() })}
+                    action={{ label: t("common.resetSearch"), onClick: resetSearch, variant: "secondary" }}
                 />
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

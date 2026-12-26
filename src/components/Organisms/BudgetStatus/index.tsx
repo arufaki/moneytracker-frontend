@@ -1,31 +1,36 @@
 import { useState } from "react";
 import type { CategoryBreakdown } from "../../../lib/api/types";
-import { formatRupiah } from "../../../utils/format";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
+import type { TranslationKey } from "../../../i18n/dictionary";
 import { getCategoryConfig } from "../../../constants/categoryConfig";
 import FilterMenu from "../../Molecules/FilterMenu";
 
-const PERIOD_OPTIONS = ["Bulan Ini", "Bulan Lalu", "3 Bulan Terakhir"];
+const PERIOD_KEYS: TranslationKey[] = ["period.thisMonth", "period.lastMonth", "period.last3Months"];
 
 interface BudgetStatusProps {
   categories: CategoryBreakdown[];
 }
 
 const BudgetStatus = ({ categories }: BudgetStatusProps) => {
-  const [period, setPeriod] = useState(PERIOD_OPTIONS[0]);
+  const { t, formatMoney } = useDisplaySettings();
+  const [period, setPeriod] = useState<TranslationKey>(PERIOD_KEYS[0]);
 
   return (
     <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-slate-100/80 flex flex-col justify-between h-full">
       {/* Card Header */}
       <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
         <h3 className="text-base sm:text-lg font-bold font-heading text-gray-900">
-          Status Budget
+          {t("budget.title")}
         </h3>
         <FilterMenu
-          options={PERIOD_OPTIONS}
-          value={period}
-          onChange={setPeriod}
-          label="Pilih periode status budget"
-          buttonLabel={<span>{period}</span>}
+          options={PERIOD_KEYS.map((key) => t(key))}
+          value={t(period)}
+          onChange={(label) => {
+            const key = PERIOD_KEYS.find((item) => t(item) === label);
+            if (key) setPeriod(key);
+          }}
+          label={t("budget.pickPeriod")}
+          buttonLabel={<span>{t(period)}</span>}
         />
       </div>
 
@@ -62,7 +67,7 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
                           isOver ? "text-rose-400 font-medium whitespace-nowrap" : "text-gray-400 whitespace-nowrap"
                         }
                       >
-                        / {formatRupiah(cat.budget_limit)}
+                        / {formatMoney(cat.budget_limit)}
                       </span>
                     )}
                   </div>
@@ -72,7 +77,7 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
                 <div className="flex items-center gap-2">
                   {isOver && (
                     <span className="px-2.5 py-0.5 rounded-full bg-rose-100/80 text-danger text-[11px] font-semibold">
-                      Over Budget
+                      {t("budget.over")}
                     </span>
                   )}
                   <span
@@ -92,7 +97,7 @@ const BudgetStatus = ({ categories }: BudgetStatusProps) => {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.min(100, progressPercent)}
-                aria-label={`Budget ${cat.category_name}: ${progressPercent}% terpakai`}
+                aria-label={t("budget.aria", { name: cat.category_name, percent: String(progressPercent) })}
               >
                 <div
                   className={`h-full w-full origin-left rounded-full transition-transform duration-500 ease-out motion-reduce:transition-none ${

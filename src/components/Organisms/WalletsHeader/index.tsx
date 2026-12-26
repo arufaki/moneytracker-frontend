@@ -1,15 +1,17 @@
 import PageHeader from "../../Molecules/PageHeader";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface WalletsHeaderProps {
   onAddWallet?: () => void;
 }
 
 const WalletsHeader = ({ onAddWallet }: WalletsHeaderProps) => {
+  const { t } = useDisplaySettings();
   return (
     <PageHeader
-      title="Wallets"
-      subtitle="Kelola semua rekeningmu dalam satu tempat"
-      actionLabel="Tambah Wallet"
+      title={t("wallets.title")}
+      subtitle={t("wallets.subtitle")}
+      actionLabel={t("wallets.add")}
       onAction={onAddWallet}
     />
   );

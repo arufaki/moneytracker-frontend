@@ -4,6 +4,8 @@ import { LoaderCircle } from "lucide-react";
 import MainLayout from "./components/Layouts/MainLayout";
 import ProtectedRoute from "./components/Layouts/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { DisplaySettingsProvider } from "./context/DisplaySettingsContext";
+import { useDisplaySettings } from "./hooks/useDisplaySettings";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Wallets = lazy(() => import("./pages/Wallets"));
@@ -15,16 +17,20 @@ const Register = lazy(() => import("./pages/Register"));
 const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 
-const PageLoader = () => (
-    <div role="status" aria-label="Memuat halaman" className="flex min-h-[50vh] items-center justify-center">
-        <LoaderCircle className="h-8 w-8 motion-safe:animate-spin text-primary" aria-hidden="true" />
-    </div>
-);
+const PageLoader = () => {
+    const { t } = useDisplaySettings();
+    return (
+        <div role="status" aria-label={t("common.loadingPage")} className="flex min-h-[50vh] items-center justify-center">
+            <LoaderCircle className="h-8 w-8 motion-safe:animate-spin text-primary" aria-hidden="true" />
+        </div>
+    );
+};
 
 export default function App() {
     return (
         <Router>
             <AuthProvider>
+              <DisplaySettingsProvider>
                 <Suspense fallback={<PageLoader />}>
                     <Routes>
                         <Route path="/login" element={<Login />} />
@@ -42,6 +48,7 @@ export default function App() {
                         </Route>
                     </Routes>
                 </Suspense>
+              </DisplaySettingsProvider>
             </AuthProvider>
         </Router>
     );

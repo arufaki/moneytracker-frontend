@@ -17,6 +17,8 @@ import { queryCache } from "../../../lib/api/queryCache";
 import { profileApi } from "../../../lib/api/services";
 import type { Profile } from "../../../lib/api/types";
 import { prepareAvatarFile, profileInitials } from "../../../utils/avatarImage";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
+import { translate } from "../../../i18n/dictionary";
 
 const PROFILE_CACHE_KEY = "profile:me";
 const NAME_MAX_LENGTH = 100;
@@ -36,19 +38,22 @@ function errorText(error: unknown, fallback: string): string {
 function avatarUploadErrorText(error: unknown): string {
     if (error instanceof ApiError && error.status === 503) {
         return error.message.includes("HTTP")
-            ? "Penyimpanan foto belum dikonfigurasi di server, jadi foto belum bisa disimpan. Coba lagi nanti."
+            ? translate("profile.photoStorageMissing")
             : error.message;
     }
-    return errorText(error, "Foto gagal disimpan. Coba lagi.");
+    return errorText(error, translate("profile.photoSaveFailed"));
 }
 
-function memberSinceLabel(createdAt: string): string | null {
+function memberSinceLabel(
+    createdAt: string,
+    locale: string,
+    template: (date: string) => string,
+): string | null {
     const date = new Date(createdAt);
     if (Number.isNaN(date.getTime())) return null;
-    return `Bergabung ${date.toLocaleDateString("id-ID", {
-        month: "long",
-        year: "numeric",
-    })}`;
+    return template(
+        date.toLocaleDateString(locale, { month: "long", year: "numeric" }),
+    );
 }
 
 const StatusMessage = ({ status }: { status: Status }) => {
@@ -82,14 +87,17 @@ const StatusMessage = ({ status }: { status: Status }) => {
  * pratinjau sebelum disimpan.
  */
 const ProfileCard = () => {
+    const { t, locale } = useDisplaySettings();
     const {
         data: profile,
         isLoading,
         error,
         execute: refetchProfile,
         setData: setProfile,
-    } = useApi<Profile>((signal) =>
-        queryCache.get(PROFILE_CACHE_KEY, () => profileApi.get(signal)),
+    } = useApi<Profile>(() =>
+        // Tanpa signal: promise cache dipakai bersama, tidak boleh
+        // ikut batal saat satu mount dibersihkan (StrictMode/remount).
+        queryCache.get(PROFILE_CACHE_KEY, () => profileApi.get()),
     );
 
     const [name, setName] = useState("");
@@ -133,11 +141,11 @@ const ProfileCard = () => {
         e.preventDefault();
         const trimmed = name.trim();
         if (trimmed.length === 0) {
-            setNameError("Nama wajib diisi.");
+            setNameError(t("profile.nameRequired"));
             return;
         }
         if (trimmed.length > NAME_MAX_LENGTH) {
-            setNameError(`Nama maksimal ${NAME_MAX_LENGTH} karakter.`);
+            setNameError(t("profile.nameMax", { max: String(NAME_MAX_LENGTH) }));
             return;
         }
         setNameError(undefined);
@@ -145,11 +153,11 @@ const ProfileCard = () => {
         setIsSavingName(true);
         try {
             applyProfile(await profileApi.updateName(trimmed));
-            setNameStatus({ kind: "success", text: "Profil tersimpan." });
+            setNameStatus({ kind: "success", text: t("profile.saved") });
         } catch (err: unknown) {
             setNameStatus({
                 kind: "error",
-                text: errorText(err, "Profil gagal disimpan. Coba lagi."),
+                text: errorText(err, t("profile.saveFailed")),
             });
         } finally {
             setIsSavingName(false);
@@ -166,7 +174,7 @@ const ProfileCard = () => {
         } catch (err: unknown) {
             setAvatarStatus({
                 kind: "error",
-                text: errorText(err, "Foto gagal diproses. Coba foto lain."),
+                text: errorText(err, t("profile.photoProcessFailed")),
             });
         } finally {
             setAvatarBusy(null);
@@ -180,7 +188,7 @@ const ProfileCard = () => {
         try {
             applyProfile(await profileApi.uploadAvatar(pendingAvatar.file));
             setPendingAvatar(null);
-            setAvatarStatus({ kind: "success", text: "Foto profil tersimpan." });
+            setAvatarStatus({ kind: "success", text: t("profile.photoSaved") });
         } catch (err: unknown) {
             // Pratinjau dipertahankan supaya user bisa coba simpan lagi.
             setAvatarStatus({ kind: "error", text: avatarUploadErrorText(err) });
@@ -195,9 +203,9 @@ const ProfileCard = () => {
         try {
             applyProfile(await profileApi.removeAvatar());
             setIsDeleteOpen(false);
-            setAvatarStatus({ kind: "success", text: "Foto profil dihapus." });
+            setAvatarStatus({ kind: "success", text: t("profile.photoDeleted") });
         } catch (err: unknown) {
-            setDeleteError(errorText(err, "Foto gagal dihapus. Coba lagi."));
+            setDeleteError(errorText(err, t("profile.photoDeleteFailed")));
         } finally {
             setAvatarBusy(null);
         }
@@ -207,7 +215,11 @@ const ProfileCard = () => {
     const showAvatarImage =
         displayAvatarUrl !== null && brokenAvatarUrl !== displayAvatarUrl;
     const isNameDirty = profile !== null && name.trim() !== profile.name;
-    const memberSince = profile ? memberSinceLabel(profile.created_at) : null;
+    const memberSince = profile
+        ? memberSinceLabel(profile.created_at, locale, (date) =>
+              t("profile.memberSince", { date }),
+          )
+        : null;
 
     return (
         <section className="rounded-xl border border-slate-100/80 bg-white p-4 shadow-sm sm:p-6">
@@ -217,10 +229,10 @@ const ProfileCard = () => {
                 </div>
                 <div className="min-w-0">
                     <h2 className="text-base font-bold font-heading text-gray-900 sm:text-lg">
-                        Profil
+                        {t("profile.title")}
                     </h2>
                     <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                        Nama dan foto yang tampil di aplikasi.
+                        {t("profile.subtitle")}
                     </p>
                 </div>
             </div>
@@ -229,7 +241,7 @@ const ProfileCard = () => {
                 <div
                     role="status"
                     aria-busy="true"
-                    aria-label="Memuat profil"
+                    aria-label={t("profile.loading")}
                     className="mt-5 space-y-4"
                 >
                     <div className="flex items-center gap-4">
@@ -254,7 +266,7 @@ const ProfileCard = () => {
                             aria-hidden="true"
                         />
                         <span className="min-w-0 break-words">
-                            Gagal memuat profil. {error}
+                            {t("profile.loadFailed")} {error}
                         </span>
                     </p>
                     <button
@@ -262,7 +274,7 @@ const ProfileCard = () => {
                         onClick={refetchProfile}
                         className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
                     >
-                        Coba Lagi
+                        {t("common.retry")}
                     </button>
                 </div>
             ) : profile !== null ? (
@@ -274,8 +286,8 @@ const ProfileCard = () => {
                                     src={displayAvatarUrl}
                                     alt={
                                         pendingAvatar
-                                            ? "Pratinjau foto profil baru"
-                                            : `Foto profil ${profile.name}`
+                                            ? t("profile.previewAlt")
+                                            : t("profile.photoAlt", { name: profile.name })
                                     }
                                     width={80}
                                     height={80}
@@ -298,13 +310,13 @@ const ProfileCard = () => {
                                 disabled={avatarBusy !== null}
                                 aria-label={
                                     profile.avatar_url
-                                        ? "Ganti foto profil"
-                                        : "Tambah foto profil"
+                                        ? t("profile.changePhoto")
+                                        : t("profile.addPhoto")
                                 }
                                 title={
                                     profile.avatar_url
-                                        ? "Ganti foto profil"
-                                        : "Tambah foto profil"
+                                        ? t("profile.changePhoto")
+                                        : t("profile.addPhoto")
                                 }
                                 className="absolute -right-2 -bottom-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-primary shadow-md transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
                             >
@@ -347,7 +359,7 @@ const ProfileCard = () => {
                                             className="h-3.5 w-3.5"
                                             aria-hidden="true"
                                         />
-                                        Email terverifikasi
+                                        {t("profile.emailVerified")}
                                     </span>
                                 )}
                                 {memberSince && <span>{memberSince}</span>}
@@ -357,15 +369,14 @@ const ProfileCard = () => {
 
                     {avatarBusy === "processing" && (
                         <p role="status" className="text-sm text-slate-500">
-                            Menyiapkan foto...
+                            {t("profile.preparingPhoto")}
                         </p>
                     )}
 
                     {pendingAvatar !== null && (
                         <div className="space-y-2">
                             <p role="status" className="text-sm text-slate-600">
-                                Ini pratinjau foto baru. Simpan untuk memakainya
-                                sebagai foto profil.
+                                {t("profile.previewNote")}
                             </p>
                             <div className="flex flex-col gap-2 sm:flex-row">
                                 <button
@@ -382,8 +393,8 @@ const ProfileCard = () => {
                                         />
                                     )}
                                     {avatarBusy === "uploading"
-                                        ? "Mengunggah foto..."
-                                        : "Simpan Foto"}
+                                        ? t("profile.uploadingPhoto")
+                                        : t("profile.savePhoto")}
                                 </button>
                                 <button
                                     type="button"
@@ -394,7 +405,7 @@ const ProfileCard = () => {
                                     disabled={avatarBusy !== null}
                                     className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                                 >
-                                    Batal
+                                    {t("common.cancel")}
                                 </button>
                             </div>
                         </div>
@@ -411,7 +422,7 @@ const ProfileCard = () => {
                             className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            Hapus foto
+                            {t("profile.deletePhoto")}
                         </button>
                     )}
 
@@ -420,7 +431,7 @@ const ProfileCard = () => {
                     <form onSubmit={handleSaveName} noValidate className="space-y-4">
                         <AuthField
                             id="settings-name"
-                            label="Nama Lengkap"
+                            label={t("profile.fullName")}
                             type="text"
                             value={name}
                             onChange={(value) => {
@@ -428,7 +439,7 @@ const ProfileCard = () => {
                                 setNameStatus(null);
                                 if (nameError) setNameError(undefined);
                             }}
-                            placeholder="Nama lengkap"
+                            placeholder={t("profile.fullNamePlaceholder")}
                             autoComplete="name"
                             maxLength={NAME_MAX_LENGTH}
                             disabled={isSavingName}
@@ -442,10 +453,10 @@ const ProfileCard = () => {
                             type="email"
                             value={profile.email}
                             onChange={() => undefined}
-                            placeholder="nama@email.com"
+                            placeholder={t("auth.emailPlaceholder")}
                             autoComplete="email"
                             readOnly
-                            hint="Email dipakai untuk login dan tidak bisa diubah di sini."
+                            hint={t("profile.emailHint")}
                             icon={<Mail size={18} aria-hidden="true" />}
                         />
 
@@ -462,7 +473,7 @@ const ProfileCard = () => {
                                         aria-hidden="true"
                                     />
                                 )}
-                                {isSavingName ? "Menyimpan..." : "Simpan Profil"}
+                                {isSavingName ? t("common.saving") : t("profile.saveProfile")}
                             </button>
                         </div>
                         <StatusMessage status={nameStatus} />
@@ -470,10 +481,10 @@ const ProfileCard = () => {
 
                     <ConfirmDialog
                         open={isDeleteOpen}
-                        title="Hapus foto profil?"
-                        description="Foto profilmu akan dihapus dan diganti inisial nama. Kamu bisa menambahkan foto lagi kapan saja."
-                        confirmLabel="Ya, hapus foto"
-                        busyLabel="Menghapus..."
+                        title={t("profile.deletePhotoTitle")}
+                        description={t("profile.deletePhotoDesc")}
+                        confirmLabel={t("profile.deletePhotoConfirm")}
+                        busyLabel={t("profile.deleting")}
                         isBusy={avatarBusy === "deleting"}
                         error={deleteError}
                         onClose={() => setIsDeleteOpen(false)}

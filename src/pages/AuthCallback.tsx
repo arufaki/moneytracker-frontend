@@ -28,12 +28,11 @@ import { mapAuthError } from "../lib/api/authErrors";
 import { authApi } from "../lib/api/services";
 import { setTokens } from "../lib/api/tokenStore";
 import type { AuthTokens } from "../lib/api/types";
+import { useDisplaySettings } from "../hooks/useDisplaySettings";
 
 /** Format kode dari backend: tepat 64 karakter hex huruf kecil. */
 const LOGIN_CODE_PATTERN = /^[0-9a-f]{64}$/;
 
-const INVALID_CODE_MESSAGE =
-    "Login Google gagal: kode masuk tidak valid atau sudah kedaluwarsa. Silakan coba masuk lagi.";
 
 /**
  * Satu penukaran yang sedang/baru berjalan, dipakai bersama semua
@@ -53,6 +52,7 @@ function exchangeOnce(code: string): Promise<AuthTokens> {
 }
 
 export default function AuthCallback() {
+    const { t } = useDisplaySettings();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const { syncSession } = useAuth();
@@ -64,7 +64,7 @@ export default function AuthCallback() {
     // diturunkan dari kondisi ini, bukan dari setState di effect.
     const code = searchParams.get("code");
     const codeIsValid = code !== null && LOGIN_CODE_PATTERN.test(code);
-    const shownError = codeIsValid ? exchangeError : INVALID_CODE_MESSAGE;
+    const shownError = codeIsValid ? exchangeError : t("auth.googleInvalidCode");
 
     // Bersihkan URL sebelum paint dan sebelum request apa pun
     // berangkat dari halaman ini. Berlaku juga untuk query lama
@@ -89,7 +89,7 @@ export default function AuthCallback() {
                     tokens.access_token.length === 0
                 ) {
                     setExchangeError(
-                        "Login Google gagal: respons server tidak dikenali. Silakan coba masuk lagi.",
+                        t("auth.googleUnknownResponse"),
                     );
                     return;
                 }
@@ -108,7 +108,7 @@ export default function AuthCallback() {
             // tanpa menukar kode untuk kedua kalinya.
             startedRef.current = false;
         };
-    }, [code, codeIsValid, navigate, syncSession]);
+    }, [code, codeIsValid, navigate, syncSession, t]);
 
     // Pindahkan fokus ke pesan error supaya pengguna keyboard/screen
     // reader langsung tahu login gagal dan bisa lanjut ke tombol.
@@ -124,7 +124,7 @@ export default function AuthCallback() {
             <div className="flex-1 w-full min-w-0 lg:flex-[0.5] bg-white border border-slate-100 flex flex-col">
                 <div className="flex-1 flex flex-col justify-center p-6 sm:p-10 lg:p-20">
                     <h1 className="mb-5 text-2xl sm:text-[26px] font-bold text-slate-900">
-                        Masuk dengan Google
+                        {t("auth.googleTitle")}
                     </h1>
                     {shownError !== null ? (
                         <>
@@ -140,13 +140,13 @@ export default function AuthCallback() {
                                 to="/login"
                                 className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-primary text-white rounded-xl text-sm font-semibold shadow-md shadow-primary/25 hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
                             >
-                                Kembali ke Masuk
+                                {t("auth.backToSignIn")}
                             </Link>
                         </>
                     ) : (
-                        <div role="status" aria-label="Memproses login Google" className="flex flex-col items-center gap-3">
+                        <div role="status" aria-label={t("auth.googleProcessing")} className="flex flex-col items-center gap-3">
                             <LoaderCircle className="h-8 w-8 motion-safe:animate-spin text-primary" aria-hidden="true" />
-                            <p className="text-sm text-slate-500">Memproses login Google...</p>
+                            <p className="text-sm text-slate-500">{t("auth.googleProcessingText")}</p>
                         </div>
                     )}
                 </div>

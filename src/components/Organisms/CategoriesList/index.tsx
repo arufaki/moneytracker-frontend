@@ -5,6 +5,7 @@ import CategoryCard from "../../Molecules/CategoryCard";
 import SearchInput from "../../Molecules/SearchInput";
 import EmptyState from "../../Molecules/EmptyState";
 import { useListFilter } from "../../../hooks/useListFilter";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface CategoriesListProps {
   categories: Category[];
@@ -19,6 +20,7 @@ const CategoriesList = ({
   onMoreClick,
   onDelete,
 }: CategoriesListProps) => {
+  const { t } = useDisplaySettings();
   const [selectedType, setSelectedType] = useState<"all" | "expense" | "income">("all");
 
   const getSearchText = useCallback((category: Category) => category.name, []);
@@ -43,7 +45,7 @@ const CategoriesList = ({
       {/* Header controls: Search & Type Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h2 className="text-lg font-bold font-heading text-gray-900">
-          Daftar Kategori
+          {t("categories.list")}
         </h2>
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -51,8 +53,8 @@ const CategoriesList = ({
           <SearchInput
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Cari kategori..."
-            ariaLabel="Cari kategori"
+            placeholder={t("categories.searchPlaceholder")}
+            ariaLabel={t("categories.searchLabel")}
             className="relative flex-1 sm:w-64"
           />
 
@@ -63,12 +65,12 @@ const CategoriesList = ({
               onChange={(e) =>
                 setSelectedType(e.target.value as "all" | "expense" | "income")
               }
-              aria-label="Filter tipe kategori"
+              aria-label={t("categories.filterType")}
               className="appearance-none min-h-11 pl-3 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 bg-white text-gray-700 font-medium cursor-pointer focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
             >
-              <option value="all">Semua tipe</option>
-              <option value="expense">Pengeluaran</option>
-              <option value="income">Pemasukan</option>
+              <option value="all">{t("categories.allTypes")}</option>
+              <option value="expense">{t("common.expense")}</option>
+              <option value="income">{t("common.income")}</option>
             </select>
             <ChevronDown className="w-4 h-4 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           </div>
@@ -80,11 +82,11 @@ const CategoriesList = ({
         <EmptyState
           icon={<Tag className="h-6 w-6" aria-hidden="true" />}
           tone="primary"
-          title="Belum ada kategori"
-          subtitle="Tambah kategori pertamamu untuk mulai mencatat transaksi."
+          title={t("categories.emptyTitle")}
+          subtitle={t("categories.emptySubtitle")}
           action={
             onAddCategory
-              ? { label: "Tambah Kategori", onClick: onAddCategory, variant: "primary" }
+              ? { label: t("categories.add"), onClick: onAddCategory, variant: "primary" }
               : null
           }
         />
@@ -92,9 +94,9 @@ const CategoriesList = ({
         <EmptyState
           icon={<SearchX className="h-6 w-6" aria-hidden="true" />}
           tone="muted"
-          title="Tidak ada kategori yang cocok"
-          subtitle="Coba kata kunci atau tipe filter lain."
-          action={{ label: "Reset Pencarian", onClick: resetFilters, variant: "secondary" }}
+          title={t("categories.noMatch")}
+          subtitle={t("categories.noMatchSubtitle")}
+          action={{ label: t("common.resetSearch"), onClick: resetFilters, variant: "secondary" }}
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

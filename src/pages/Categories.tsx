@@ -10,6 +10,7 @@ import { useApi } from "../hooks/useApi";
 import { categoriesApi } from "../lib/api/services";
 import { queryCache } from "../lib/api/queryCache";
 import type { Category } from "../lib/api/types";
+import { useDisplaySettings } from "../hooks/useDisplaySettings";
 
 /**
  * Daftar kategori dari API (`GET /api/categories`), bukan lagi dummy lokal.
@@ -19,6 +20,7 @@ import type { Category } from "../lib/api/types";
  * penolakan itu dijelaskan di banner bawah, bukan error generik.
  */
 const Categories = () => {
+    const { t } = useDisplaySettings();
     const {
         data: categories,
         isLoading,
@@ -67,8 +69,8 @@ const Categories = () => {
                 const message = err instanceof Error ? err.message : "";
                 setDeleteError(
                     message.includes("cannot delete global")
-                        ? "Kategori bawaan tidak bisa dihapus."
-                        : message || "Gagal menghapus kategori. Coba lagi.",
+                        ? t("categories.builtinDelete")
+                        : message || t("categories.deleteFailed"),
                 );
                 return;
             }
@@ -78,7 +80,7 @@ const Categories = () => {
             // Invalidate memicu silent refetch lewat subscription useApi.
             queryCache.invalidate("categories");
         },
-        [setCategories],
+        [setCategories, t],
     );
 
     return (
@@ -89,7 +91,7 @@ const Categories = () => {
                 <div
                     role="status"
                     aria-busy="true"
-                    aria-label="Memuat kategori"
+                    aria-label={t("categories.loading")}
                     className="space-y-4"
                 >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -105,10 +107,10 @@ const Categories = () => {
                 <EmptyState
                     icon={<TriangleAlert className="h-6 w-6" aria-hidden="true" />}
                     tone="muted"
-                    title="Gagal memuat kategori"
+                    title={t("categories.loadFailed")}
                     subtitle={error}
                     action={{
-                        label: "Coba Lagi",
+                        label: t("common.retry"),
                         onClick: refetchCategories,
                         variant: "secondary",
                     }}
@@ -128,7 +130,7 @@ const Categories = () => {
                             <button
                                 type="button"
                                 onClick={() => setDeleteError(null)}
-                                aria-label="Tutup pesan"
+                                aria-label={t("common.closeMessage")}
                                 className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg text-rose-500 hover:bg-rose-100"
                             >
                                 <X className="h-4 w-4" aria-hidden="true" />

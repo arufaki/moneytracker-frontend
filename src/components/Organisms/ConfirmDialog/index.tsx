@@ -3,6 +3,7 @@ import { LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { useDialog } from "../../../hooks/useDialog";
 import { usePresence } from "../../../hooks/usePresence";
 import { dialogOverlayClass, dialogPanelClass } from "../../../lib/dialogMotion";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface ConfirmDialogProps {
     open: boolean;
@@ -34,6 +35,7 @@ const ConfirmDialog = ({
     onClose,
     onConfirm,
 }: ConfirmDialogProps) => {
+    const { t } = useDisplaySettings();
     const panelRef = useRef<HTMLDivElement>(null);
     useDialog({ open, onClose, containerRef: panelRef });
     const { rendered, isClosing } = usePresence(open);
@@ -46,7 +48,7 @@ const ConfirmDialog = ({
                 type="button"
                 tabIndex={-1}
                 data-press="none"
-                aria-label="Tutup dialog"
+                aria-label={t("common.closeDialog")}
                 onClick={onClose}
                 className={dialogOverlayClass(isClosing)}
             />
@@ -77,7 +79,7 @@ const ConfirmDialog = ({
                         type="button"
                         onClick={onClose}
                         disabled={isBusy}
-                        aria-label="Tutup dialog"
+                        aria-label={t("common.closeDialog")}
                         className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
@@ -105,7 +107,7 @@ const ConfirmDialog = ({
                         disabled={isBusy}
                         className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
-                        Tidak jadi
+                        {t("common.neverMind")}
                     </button>
                     <button
                         type="button"

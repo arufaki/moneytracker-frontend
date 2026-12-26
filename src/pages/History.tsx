@@ -26,15 +26,17 @@ import {
     signedAmountText,
     transactionTitle,
 } from "../utils/transaction";
+import { useDisplaySettings } from "../hooks/useDisplaySettings";
+import type { TranslationKey } from "../i18n/dictionary";
 
 const PAGE_SIZE = 20;
 
 type TypeFilter = "all" | TransactionType;
 
-const TYPE_FILTERS: { value: TypeFilter; label: string }[] = [
-    { value: "all", label: "Semua" },
-    { value: "income", label: "Pemasukan" },
-    { value: "expense", label: "Pengeluaran" },
+const TYPE_FILTERS: { value: TypeFilter; labelKey: TranslationKey }[] = [
+    { value: "all", labelKey: "common.all" },
+    { value: "income", labelKey: "common.income" },
+    { value: "expense", labelKey: "common.expense" },
 ];
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -86,6 +88,7 @@ function mergeFirstPage(
  * halaman pertama lalu menggabungkannya dengan daftar saat ini.
  */
 const History = () => {
+    const { t, formatMoney, locale } = useDisplaySettings();
     const [items, setItems] = useState<TransactionHistoryItem[]>([]);
     const [total, setTotal] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
@@ -134,7 +137,7 @@ const History = () => {
                 // yang sudah tampil.
                 if (!silent || itemsRef.current.length === 0) {
                     setError(
-                        errorMessage(err, "Gagal memuat riwayat transaksi."),
+                        errorMessage(err, t("history.loadFailed")),
                     );
                     setHasLoaded(true);
                 }
@@ -142,7 +145,7 @@ const History = () => {
             .finally(() => {
                 if (!controller.signal.aborted) setIsLoading(false);
             });
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         void loadFirstPage(false);
@@ -185,14 +188,14 @@ const History = () => {
         } catch (err: unknown) {
             if (controller.signal.aborted) return;
             setLoadMoreError(
-                errorMessage(err, "Gagal memuat transaksi berikutnya."),
+                errorMessage(err, t("history.loadMoreFailed")),
             );
         } finally {
             if (loadMoreControllerRef.current === controller) {
                 setIsLoadingMore(false);
             }
         }
-    }, [isLoadingMore, items.length, total]);
+    }, [isLoadingMore, items.length, total, t]);
 
     const searchText = useCallback(
         (item: TransactionHistoryItem) =>
@@ -241,7 +244,7 @@ const History = () => {
             );
             setCancelTarget(null);
             setSuccessMessage(
-                response.message || "Transaksi berhasil dibatalkan.",
+                t("history.cancelled"),
             );
             // Halaman lain yang terbuka ikut segar lewat subscription.
             queryCache.invalidate("wallets");
@@ -252,7 +255,7 @@ const History = () => {
             setCancelError(
                 errorMessage(
                     err,
-                    "Gagal membatalkan transaksi. Coba lagi.",
+                    t("history.cancelFailed"),
                 ),
             );
         } finally {
@@ -267,8 +270,8 @@ const History = () => {
     return (
         <div className="space-y-4 sm:space-y-6">
             <PageHeader
-                title="History"
-                subtitle="Lihat transaksi yang sudah tercatat, dan batalkan yang salah catat."
+                title={t("history.title")}
+                subtitle={t("history.subtitle")}
             />
 
             {successMessage !== null && (
@@ -289,7 +292,7 @@ const History = () => {
                     <button
                         type="button"
                         onClick={() => setSuccessMessage(null)}
-                        aria-label="Tutup pesan"
+                        aria-label={t("common.closeMessage")}
                         className="-my-2 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                         <X className="h-4 w-4" aria-hidden="true" />
@@ -300,7 +303,7 @@ const History = () => {
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div
                     role="group"
-                    aria-label="Filter tipe transaksi"
+                    aria-label={t("history.filterType")}
                     className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap"
                 >
                     {TYPE_FILTERS.map((filter) => {
@@ -317,7 +320,7 @@ const History = () => {
                                         : "border border-slate-200 bg-white font-medium text-slate-600 hover:border-primary/40 hover:text-primary active:bg-primary/5"
                                 }`}
                             >
-                                {filter.label}
+                                {t(filter.labelKey)}
                             </button>
                         );
                     })}
@@ -325,8 +328,8 @@ const History = () => {
                 <SearchInput
                     value={searchQuery}
                     onChange={setSearchQuery}
-                    placeholder="Cari deskripsi, kategori, wallet..."
-                    ariaLabel="Cari transaksi"
+                    placeholder={t("history.searchPlaceholder")}
+                    ariaLabel={t("history.searchLabel")}
                     className="relative w-full lg:w-80"
                 />
             </div>
@@ -335,7 +338,7 @@ const History = () => {
                 <div
                     role="status"
                     aria-busy="true"
-                    aria-label="Memuat riwayat transaksi"
+                    aria-label={t("history.loading")}
                     className="divide-y divide-slate-100 rounded-xl border border-slate-100/80 bg-white shadow-sm"
                 >
                     {[0, 1, 2, 3, 4].map((row) => (
@@ -358,10 +361,10 @@ const History = () => {
                         <TriangleAlert className="h-6 w-6" aria-hidden="true" />
                     }
                     tone="muted"
-                    title="Gagal memuat history"
+                    title={t("history.loadFailedTitle")}
                     subtitle={error}
                     action={{
-                        label: "Coba Lagi",
+                        label: t("common.retry"),
                         onClick: () => {
                             setIsLoading(true);
                             void loadFirstPage(false);
@@ -375,19 +378,19 @@ const History = () => {
                         <HistoryIcon className="h-6 w-6" aria-hidden="true" />
                     }
                     tone="primary"
-                    title="Belum ada transaksi"
-                    subtitle="Transaksi yang kamu catat lewat Chat AI akan muncul di sini."
+                    title={t("history.emptyTitle")}
+                    subtitle={t("history.emptySubtitle")}
                 />
             ) : filteredItems.length === 0 ? (
                 <EmptyState
                     icon={<Search className="h-6 w-6" aria-hidden="true" />}
                     tone="muted"
-                    title="Tidak ada hasil"
-                    subtitle="Tidak ada transaksi yang cocok dari yang sudah dimuat. Coba kata kunci atau filter lain."
+                    title={t("history.noResults")}
+                    subtitle={t("history.noResultsSubtitle")}
                     action={
                         hasMore
                             ? {
-                                  label: "Muat Lagi",
+                                  label: t("history.loadMore"),
                                   onClick: () => {
                                       void loadMore();
                                   },
@@ -424,14 +427,16 @@ const History = () => {
                                         </p>
                                         <p className="mt-0.5 text-xs leading-relaxed break-words text-slate-500">
                                             {item.type === "income"
-                                                ? "Pemasukan"
-                                                : "Pengeluaran"}{" "}
+                                                ? t("common.income")
+                                                : t("common.expense")}{" "}
                                             • {item.category_name} •{" "}
                                             {item.wallet_name}
                                         </p>
                                         <p className="mt-0.5 text-xs text-slate-500">
                                             {formatTransactionDate(
                                                 item.created_at,
+                                                locale,
+                                                t("common.dateUnavailable"),
                                             )}
                                         </p>
                                     </div>
@@ -443,15 +448,15 @@ const History = () => {
                                                     : "text-danger"
                                             }`}
                                         >
-                                            {signedAmountText(item)}
+                                            {signedAmountText(item, formatMoney)}
                                         </p>
                                         <button
                                             type="button"
                                             onClick={() =>
                                                 openCancelDialog(item)
                                             }
-                                            title={`Batalkan transaksi ${title}`}
-                                            aria-label={`Batalkan transaksi ${title}, ${signedAmountText(item)}`}
+                                            title={t("history.cancelTitle", { title })}
+                                            aria-label={t("history.cancelLabel", { title, amount: signedAmountText(item, formatMoney) })}
                                             className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-rose-50 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-rose-100"
                                         >
                                             <Undo2
@@ -468,8 +473,8 @@ const History = () => {
                     <div className="space-y-3">
                         <p className="text-center text-sm text-slate-500">
                             {isFilterActive
-                                ? `Menampilkan ${filteredItems.length} hasil dari ${items.length} transaksi yang sudah dimuat`
-                                : `Menampilkan ${items.length} dari ${total} transaksi`}
+                                ? t("history.showingFiltered", { shown: String(filteredItems.length), loaded: String(items.length) })
+                                : t("history.showing", { shown: String(items.length), total: String(total) })}
                         </p>
 
                         {loadMoreError !== null && (
@@ -493,7 +498,7 @@ const History = () => {
                                     }}
                                     className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                                 >
-                                    Coba Lagi
+                                    {t("common.retry")}
                                 </button>
                             </div>
                         )}
@@ -514,7 +519,7 @@ const History = () => {
                                             aria-hidden="true"
                                         />
                                     )}
-                                    {isLoadingMore ? "Memuat..." : "Muat lagi"}
+                                    {isLoadingMore ? t("history.loadingMore") : t("history.loadMore")}
                                 </button>
                             </div>
                         )}

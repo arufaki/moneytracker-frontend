@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Lock, Eye, EyeOff } from "lucide-react";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface PasswordFieldProps {
     id: string;
@@ -37,6 +38,7 @@ const PasswordField = ({
     labelExtra,
     hint,
 }: PasswordFieldProps) => {
+    const { t } = useDisplaySettings();
     return (
         <div className="space-y-1.5">
             {labelExtra ? (
@@ -69,7 +71,7 @@ const PasswordField = ({
                 <button
                     type="button"
                     onClick={onToggleShowPassword}
-                    aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                    aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
                     className="absolute right-1 flex h-11 w-11 items-center justify-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
                 >
                     {showPassword ? <EyeOff size={18} strokeWidth={1.8} /> : <Eye size={18} strokeWidth={1.8} />}

@@ -5,15 +5,16 @@ import {
     getInstallPlatform,
     promptPwaInstall,
 } from "../../../lib/pwaInstall";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
-const platformInstructions = (): string => {
+const platformInstructionKey = (): "install.ios" | "install.android" | "install.other" => {
     switch (getInstallPlatform()) {
         case "ios":
-            return "Di Safari, ketuk tombol Share, lalu pilih Add to Home Screen.";
+            return "install.ios";
         case "android":
-            return "Di Chrome, ketuk menu titik tiga, lalu pilih Install app atau Tambahkan ke layar utama.";
+            return "install.android";
         default:
-            return "Buka menu browser, lalu pilih Install app atau Tambahkan ke layar utama bila tersedia.";
+            return "install.other";
     }
 };
 
@@ -23,6 +24,7 @@ const platformInstructions = (): string => {
  * sedangkan teks di sekitar tombol menjelaskan fungsinya.
  */
 const InstallAppControl = () => {
+    const { t } = useDisplaySettings();
     const { canPrompt, isInstalled } = usePwaInstall();
     const [isPrompting, setIsPrompting] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
@@ -31,7 +33,7 @@ const InstallAppControl = () => {
         if (isInstalled || isPrompting) return;
 
         if (!canPrompt) {
-            setMessage(platformInstructions());
+            setMessage(t(platformInstructionKey()));
             return;
         }
 
@@ -41,14 +43,12 @@ const InstallAppControl = () => {
         try {
             const result = await promptPwaInstall();
             if (result === "dismissed") {
-                setMessage(
-                    "Pemasangan dibatalkan. Kamu bisa mencobanya lagi lewat menu browser.",
-                );
+setMessage(t("install.dismissed"));
             } else if (result === "unavailable") {
-                setMessage(platformInstructions());
+                setMessage(t(platformInstructionKey()));
             }
         } catch {
-            setMessage(platformInstructions());
+            setMessage(t(platformInstructionKey()));
         } finally {
             setIsPrompting(false);
         }
@@ -62,8 +62,8 @@ const InstallAppControl = () => {
                     className="min-w-0 text-sm leading-relaxed text-slate-600"
                 >
                     {isInstalled
-                        ? "Aplikasi sudah terpasang di perangkat ini."
-                        : "Pasang MoneyTracker ke layar utama tanpa Play Store. Ini aplikasi web (PWA), jadi selalu mengikuti versi website terbaru."}
+                        ? t("install.installed")
+                        : t("install.prompt")}
                 </p>
                 <button
                     type="button"
@@ -71,13 +71,13 @@ const InstallAppControl = () => {
                     disabled={isInstalled || isPrompting}
                     aria-label={
                         isInstalled
-                            ? "Aplikasi sudah terpasang"
-                            : "Unduh Aplikasi"
+                            ? t("install.installedLabel")
+                            : t("install.download")
                     }
                     title={
                         isInstalled
-                            ? "Aplikasi sudah terpasang"
-                            : "Unduh Aplikasi"
+                            ? t("install.installedLabel")
+                            : t("install.download")
                     }
                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                         isInstalled

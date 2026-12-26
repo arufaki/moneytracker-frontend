@@ -1,5 +1,6 @@
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import type { CardMenuState } from "../../../hooks/useCardMenu";
+import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
 
 interface CardMenuProps {
     /** Label tombol menu, mis. "Opsi wallet GoPay". */
@@ -18,6 +19,7 @@ interface CardMenuProps {
  * menduplikasi markup menu, overlay, dan tombol yang identik.
  */
 const CardMenu = ({ menuLabel, deleteConfirmText, menu, onEdit, onDelete }: CardMenuProps) => {
+    const { t } = useDisplaySettings();
     return (
         <div className="relative shrink-0">
             <button
@@ -53,7 +55,7 @@ const CardMenu = ({ menuLabel, deleteConfirmText, menu, onEdit, onDelete }: Card
                                     className="w-full flex min-h-11 items-center gap-2 px-3.5 py-2.5 text-xs font-medium text-danger hover:bg-rose-50 transition-colors text-left cursor-pointer"
                                 >
                                     <Trash2 className="w-3.5 h-3.5 text-danger" aria-hidden="true" />
-                                    <span>Ya, hapus</span>
+                                    <span>{t("common.yesDelete")}</span>
                                 </button>
                                 <button
                                     type="button"
@@ -61,7 +63,7 @@ const CardMenu = ({ menuLabel, deleteConfirmText, menu, onEdit, onDelete }: Card
                                     onClick={() => menu.setIsConfirmingDelete(false)}
                                     className="w-full flex min-h-11 items-center gap-2 px-3.5 py-2.5 text-xs font-medium text-gray-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
                                 >
-                                    <span>Batal</span>
+                                    <span>{t("common.cancel")}</span>
                                 </button>
                             </>
                         ) : (
@@ -77,7 +79,7 @@ const CardMenu = ({ menuLabel, deleteConfirmText, menu, onEdit, onDelete }: Card
                                         className="w-full flex min-h-11 items-center gap-2 px-3.5 py-2.5 text-xs font-medium text-gray-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
                                     >
                                         <Pencil className="w-3.5 h-3.5 text-gray-400" aria-hidden="true" />
-                                        <span>Edit</span>
+                                        <span>{t("common.edit")}</span>
                                     </button>
                                 )}
                                 <button
@@ -87,7 +89,7 @@ const CardMenu = ({ menuLabel, deleteConfirmText, menu, onEdit, onDelete }: Card
                                     className="w-full flex min-h-11 items-center gap-2 px-3.5 py-2.5 text-xs font-medium text-danger hover:bg-rose-50 transition-colors text-left cursor-pointer"
                                 >
                                     <Trash2 className="w-3.5 h-3.5 text-danger" aria-hidden="true" />
-                                    <span>Hapus</span>
+                                    <span>{t("common.delete")}</span>
                                 </button>
                             </>
                         )}

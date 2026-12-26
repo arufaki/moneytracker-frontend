@@ -11,6 +11,7 @@ import { useApi } from "../hooks/useApi";
 import { walletsApi } from "../lib/api/services";
 import { queryCache } from "../lib/api/queryCache";
 import type { Wallet } from "../lib/api/types";
+import { useDisplaySettings } from "../hooks/useDisplaySettings";
 
 /**
  * Daftar wallet dari API (`GET /api/wallets`), bukan lagi dummy lokal.
@@ -20,6 +21,7 @@ import type { Wallet } from "../lib/api/types";
  * menyimpan perubahan tapi hilang saat refresh.
  */
 const Wallets = () => {
+    const { t } = useDisplaySettings();
     const {
         data: wallets,
         isLoading,
@@ -67,7 +69,7 @@ const Wallets = () => {
                 <div
                     role="status"
                     aria-busy="true"
-                    aria-label="Memuat wallet"
+                    aria-label={t("dashboard.loadingWallets")}
                     className="space-y-4"
                 >
                     <div className="h-24 motion-safe:animate-pulse rounded-xl border border-slate-100/80 bg-white" />
@@ -80,10 +82,10 @@ const Wallets = () => {
                 <EmptyState
                     icon={<TriangleAlert className="h-6 w-6" aria-hidden="true" />}
                     tone="muted"
-                    title="Gagal memuat wallet"
+                    title={t("wallets.loadFailed")}
                     subtitle={error}
                     action={{
-                        label: "Coba Lagi",
+                        label: t("common.retry"),
                         onClick: refetchWallets,
                         variant: "secondary",
                     }}
