@@ -199,6 +199,17 @@ export const transactionsApi = {
         );
     },
 
+    /** Pengeluaran riil satu hari (YYYY-MM-DD, Asia/Jakarta), tanpa transfer. */
+    async dailyExpenses(
+        date: string,
+        signal?: AbortSignal,
+    ): Promise<TransactionListResponse> {
+        return request<TransactionListResponse>(
+            `/api/transactions?date=${date}&limit=100`,
+            { signal },
+        );
+    },
+
     /**
      * Batalkan satu transaksi dan kembalikan saldo wallet-nya.
      * Pasangan transfer/top up ikut dibatalkan backend. Error 404/409
