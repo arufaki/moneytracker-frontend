@@ -1,6 +1,10 @@
 import { useState } from "react";
 import FormDialog from "../FormDialog";
 import { useDisplaySettings } from "../../../hooks/useDisplaySettings";
+import {
+    formatThousandsInput,
+    parseThousandsInput,
+} from "../../../utils/format";
 
 export interface WalletFormData {
     name: string;
@@ -50,7 +54,7 @@ const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) =>
         e.preventDefault();
         if (isSubmitting) return;
         const next: FieldErrors = {};
-        const balance = Number(balanceText);
+        const balance = parseThousandsInput(balanceText);
 
         if (!name.trim()) {
             next.name = t("walletForm.nameRequired");
@@ -123,22 +127,29 @@ const WalletFormDialog = ({ open, onClose, onSubmit }: WalletFormDialogProps) =>
                 <label htmlFor="wallet-balance" className="block text-xs sm:text-sm font-medium text-slate-700">
                     {t("walletForm.initialBalance")}
                 </label>
-                <input
-                    id="wallet-balance"
-                    type="number"
-                    min={0}
-                    inputMode="numeric"
-                    value={balanceText}
-                    onChange={(e) => {
-                        setBalanceText(e.target.value);
-                        if (errors.balance) setErrors((prev) => ({ ...prev, balance: undefined }));
-                    }}
-                    placeholder="0"
-                    autoComplete="off"
-                    aria-invalid={Boolean(errors.balance)}
-                    aria-describedby={errors.balance ? "wallet-balance-error" : undefined}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
-                />
+                <div className="relative">
+                    <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base sm:text-sm font-medium text-slate-500"
+                    >
+                        Rp
+                    </span>
+                    <input
+                        id="wallet-balance"
+                        type="text"
+                        inputMode="numeric"
+                        value={balanceText}
+                        onChange={(e) => {
+                            setBalanceText(formatThousandsInput(e.target.value));
+                            if (errors.balance) setErrors((prev) => ({ ...prev, balance: undefined }));
+                        }}
+                        placeholder="0"
+                        autoComplete="off"
+                        aria-invalid={Boolean(errors.balance)}
+                        aria-describedby={errors.balance ? "wallet-balance-error" : undefined}
+                        className="w-full rounded-xl border border-slate-200 bg-white py-3 pr-4 pl-11 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors"
+                    />
+                </div>
                 {errors.balance && (
                     <p id="wallet-balance-error" className="text-xs text-rose-600">
                         {errors.balance}

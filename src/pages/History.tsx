@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
     CircleCheck,
     History as HistoryIcon,
@@ -22,8 +22,11 @@ import type {
     TransactionType,
 } from "../lib/api/types";
 import {
-    formatTransactionDate,
+    formatDayLabel,
+    formatTransactionTime,
+    isTransferPairCategory,
     signedAmountText,
+    transactionDayKey,
     transactionTitle,
 } from "../utils/transaction";
 import { useDisplaySettings } from "../hooks/useDisplaySettings";
@@ -213,6 +216,36 @@ const History = () => {
         typeMatches,
     );
 
+    // Kelompokkan per hari Asia/Jakarta, urutan terbaru dipertahankan.
+    // Dihitung ulang dari filteredItems tiap render, jadi load-more,
+    // filter, dan cancel otomatis benar. Total heading adalah
+    // pengeluaran riil hari itu (transfer antar dompet dikecualikan).
+    const dayGroups = useMemo(() => {
+        const groups: {
+            key: string;
+            items: TransactionHistoryItem[];
+            expenseTotal: number;
+        }[] = [];
+        const byKey = new Map<string, (typeof groups)[number]>();
+        for (const item of filteredItems) {
+            const key = transactionDayKey(item.created_at);
+            let group = byKey.get(key);
+            if (group === undefined) {
+                group = { key, items: [], expenseTotal: 0 };
+                byKey.set(key, group);
+                groups.push(group);
+            }
+            group.items.push(item);
+            if (
+                item.type === "expense" &&
+                !isTransferPairCategory(item.category_name)
+            ) {
+                group.expenseTotal += item.amount;
+            }
+        }
+        return groups;
+    }, [filteredItems]);
+
     const openCancelDialog = (item: TransactionHistoryItem) => {
         setSuccessMessage(null);
         setCancelError(null);
@@ -401,8 +434,28 @@ const History = () => {
                 />
             ) : (
                 <>
-                    <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100/80 bg-white shadow-sm">
-                        {filteredItems.map((item) => {
+                    <div className="space-y-4 sm:space-y-5">
+                        {dayGroups.map((group) => (
+                            <section key={group.key || "unknown"}>
+                                <div className="mb-2 flex items-baseline justify-between gap-3 px-0.5">
+                                    <h2 className="font-heading text-sm font-bold text-gray-900 sm:text-base">
+                                        {group.key
+                                            ? formatDayLabel(
+                                                  group.key,
+                                                  locale,
+                                                  t("common.today"),
+                                                  t("common.yesterday"),
+                                              )
+                                            : t("common.dateUnavailable")}
+                                    </h2>
+                                    {group.expenseTotal > 0 && (
+                                        <span className="shrink-0 text-xs font-semibold whitespace-nowrap text-danger sm:text-sm">
+                                            -{formatMoney(group.expenseTotal)}
+                                        </span>
+                                    )}
+                                </div>
+                                <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100/80 bg-white shadow-sm">
+                                    {group.items.map((item) => {
                             const config = getCategoryConfig(
                                 item.category_name,
                             );
@@ -433,10 +486,9 @@ const History = () => {
                                             {item.wallet_name}
                                         </p>
                                         <p className="mt-0.5 text-xs text-slate-500">
-                                            {formatTransactionDate(
+                                            {formatTransactionTime(
                                                 item.created_at,
                                                 locale,
-                                                t("common.dateUnavailable"),
                                             )}
                                         </p>
                                     </div>
@@ -466,9 +518,12 @@ const History = () => {
                                         </button>
                                     </div>
                                 </li>
-                            );
-                        })}
-                    </ul>
+                                    );
+                                    })}
+                                </ul>
+                            </section>
+                        ))}
+                    </div>
 
                     <div className="space-y-3">
                         <p className="text-center text-sm text-slate-500">

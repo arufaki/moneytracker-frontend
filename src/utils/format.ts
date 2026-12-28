@@ -67,6 +67,23 @@ export function formatMoney(
     return formatterFor("IDR", locale).format(amountIdr);
 }
 
+/**
+ * Format teks input nominal Rupiah saat mengetik: hanya digit,
+ * dikelompokkan ribuan dengan titik (1000000 -> "1.000.000").
+ * Paste angka berformat ("Rp 1.500.000") ikut bersih. Kosong tetap
+ * kosong supaya placeholder tampil; nol tampil "0".
+ */
+export function formatThousandsInput(value: string): string {
+    const digits = value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 15);
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+/** Nilai angka bersih dari teks input terformat ribuan. */
+export function parseThousandsInput(value: string): number {
+    const digits = value.replace(/\D/g, "");
+    return digits === "" ? 0 : Number(digits);
+}
+
 /** Nominal Rupiah apa adanya, mis. untuk label kurs acuan. */
 export const formatRupiah = (value: number, locale: string = "id-ID"): string =>
     formatMoney(value, "IDR", null, locale);

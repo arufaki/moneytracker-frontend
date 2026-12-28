@@ -210,6 +210,19 @@ export interface MonthlySummary {
      * seperti null.
      */
     first_transaction_month?: string | null;
+    /**
+     * Pengeluaran riil per hari, 14 hari berakhir di akhir bulan
+     * terpilih atau hari ini (Asia/Jakarta), terlama dulu, hari kosong
+     * bernilai 0. Transfer/top up antar dompet tidak dihitung.
+     * Opsional supaya respons backend lama tetap diterima.
+     */
+    daily_expenses?: DailyExpense[];
+}
+
+export interface DailyExpense {
+    /** Tanggal Asia/Jakarta, format "YYYY-MM-DD". */
+    date: string;
+    total: number;
 }
 
 export interface AuthTokens {

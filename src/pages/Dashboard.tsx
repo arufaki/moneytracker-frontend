@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Receipt, TriangleAlert } from "lucide-react";
 import SummaryCards from "../components/Organisms/SummaryCards";
+import DailyExpenseHistory from "../components/Organisms/DailyExpenseHistory";
 import CategoryChart from "../components/Organisms/CategoryChart";
 import BudgetStatus from "../components/Organisms/BudgetStatus";
 import WalletOverview from "../components/Organisms/WalletOverview";
@@ -182,6 +183,9 @@ const Dashboard = () => {
                 <>
                     {/* 1. Summary Cards (Income, Expense, Net Balance) */}
                     <SummaryCards data={summary} />
+
+                    {/* 1b. Histori pengeluaran harian 14 hari */}
+                    <DailyExpenseHistory daily={summary.daily_expenses ?? []} />
 
                     {/* 2. Charts & Budget Section (2 Columns Grid) */}
                     {hasExpenseData ? (
